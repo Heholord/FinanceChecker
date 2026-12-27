@@ -127,6 +127,7 @@ export default {
     setBank(banks) {
       this.selectedBank = banks;
       this.allowNextStep();
+      this.nextStep();
     },
     previousStep() {
       this.activeStep--;
@@ -143,6 +144,7 @@ export default {
         );
         this.allowNextStep();
       });
+      this.nextStep();
     },
     setFile(file, contentCall) {
       this.loading = true;
