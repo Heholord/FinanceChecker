@@ -480,7 +480,101 @@ const converterFunctions = [
   },
 ];
 
+const versionedStore = /^v(\d+)$/;
+const yearKey = /^\d{4}$/;
+// Legacy v1 keys look like "November2015" (month name first, then year).
+const legacyDateKey = /^[A-Za-z\u00C0-\u024F]+\d{4}$/;
+
+function keysSample(object) {
+  if (object == null || typeof object !== "object") {
+    return String(object);
+  }
+  if (Array.isArray(object)) return `[array of ${object.length}]`;
+  return Object.keys(object).slice(0, 4).join(", ") || "(none)";
+}
+
+function isPlainObject(value) {
+  return value != null && typeof value === "object" && !Array.isArray(value);
+}
+
+/** Parses "v3" into 3. Returns undefined when the string is not a version. */
+export function versionNumber(value) {
+  const match = typeof value === "string" ? versionedStore.exec(value) : null;
+  return match ? +match[1] : undefined;
+}
+
+function isLegacyDataRoot(data) {
+  if (!isPlainObject(data)) return false;
+  const keys = Object.keys(data);
+  return keys.length === 0 || keys.some((key) => legacyDateKey.test(key));
+}
+
+function isYearMap(object) {
+  const keys = Object.keys(object);
+  return keys.length > 0 && keys.every((key) => yearKey.test(key));
+}
+
+/**
+ * Works out which of the shapes that exist in the wild this file is.
+ *
+ * - "current"  { version, categories, data } -- any vN the app understands
+ * - "legacy"   { categories, data: {"November2015": {day: [...]}} }
+ *              no version field is allowed here and only here: files written
+ *              before versioning existed are v0/v1 by definition.
+ *
+ * Everything else is rejected loudly. A bare year-keyed tree is deliberately
+ * NOT accepted: a store file always states its version, so an unversioned
+ * tree is either a legacy envelope or not ours at all. Anything that is not
+ * this shape used to throw "TypeError: Cannot convert undefined or null to
+ * object" from inside Object.keys, which told the user nothing.
+ */
+export function detectStoreShape(input) {
+  if (!isPlainObject(input)) return "unknown";
+  if (typeof input.version === "string" && versionedStore.test(input.version)) {
+    return "current";
+  }
+  // No version is allowed only for the pre-versioning envelope (v0/v1).
+  // A bare year-keyed tree is never valid: a store file always states its version.
+  if (Object.keys(input).length === 0) return "unknown";
+  if ("data" in input) {
+    return isLegacyDataRoot(input.data) ? "legacy" : "unknown";
+  }
+  return "unknown";
+}
+
+function normalizeStoreShape(input) {
+  switch (detectStoreShape(input)) {
+    case "current": {
+      const found = versionNumber(input.version);
+      if (found > dataVersionNumber) {
+        throw new Error(
+          `This file was written by a newer version (${input.version}); ` +
+            `this build reads up to v${dataVersionNumber}. ` +
+            "Update FinanceChecker before importing it."
+        );
+      }
+      return input;
+    }
+    case "legacy":
+      return input;
+    default:
+      throw new Error(
+        "Unrecognized data file. Expected a FinanceChecker store " +
+          '({version, categories, data}) or a legacy export; found: ' +
+          keysSample(input) +
+          ". " +
+          (isPlainObject(input) && isYearMap(input)
+            ? "This looks like a bare analysis export: it has no version field. " +
+              "Only files written by FinanceChecker carry one, so re-export it " +
+              "from the app (or add a version) before importing."
+            : "A store file must state its version; only the pre-versioning " +
+              "(v0/v1) envelope may omit it.")
+      );
+  }
+}
+
 export function convert(oldData) {
+  oldData = normalizeStoreShape(oldData);
   let currentVersionNr = oldData.version ? +oldData.version.charAt(1) : 1;
   // convert as long as it's not up-to-date
   while (currentVersionNr < dataVersionNumber) {
