@@ -36,4 +36,10 @@ export default defineConfig(({ command, mode }) => ({
     host: true,
     port: 8080,
   },
+  test: {
+    // Scoped on purpose: everything under src/plugin is plain JS, which is what
+    // makes these tests portable across the Vue 3 port. No component mounting.
+    include: ["src/plugin/**/*.test.js"],
+    environment: "node",
+  },
 }));

@@ -11,7 +11,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint --ext .js,.vue src",
-    "deploy": "sh deploy.sh"
+    "deploy": "sh deploy.sh",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "chart.js": "^2.9.4",
@@ -35,7 +37,8 @@
     "eslint": "^7.17.0",
     "eslint-plugin-vue": "^7.4.0",
     "sass": "~1.70.0",
-    "vite": "^7.3.8"
+    "vite": "^7.3.8",
+    "vitest": "^5.1.2"
   },
   "eslintConfig": {
     "root": true,
