@@ -10,10 +10,6 @@ export default {
             label: "JSON",
             image: "banks/json.svg",
           },
-          html: {
-            label: "HTML",
-            image: "banks/html.svg",
-          },
         },
       },
       raiffeisen: {
@@ -25,16 +21,6 @@ export default {
   international: {
     label: "International",
     children: {
-      paypal: {
-        label: "Paypal",
-        image: "banks/paypal.svg",
-        children: {
-          html: {
-            label: "HTML",
-            // image: "html.svg"
-          },
-        },
-      },
       westernunion: {
         label: "Western Union",
         children: {},

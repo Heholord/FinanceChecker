@@ -19,7 +19,6 @@
     "chart.js": "^2.9.4",
     "element-ui": "^2.14.1",
     "google-palette": "^1.1.0",
-    "jquery": "^3.5.1",
     "material-design-icons": "^3.0.1",
     "moment": "^2.29.1",
     "string-similarity": "^4.0.3",

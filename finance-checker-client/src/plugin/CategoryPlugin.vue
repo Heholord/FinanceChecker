@@ -4,7 +4,12 @@ import { isEmpty } from "./utils";
 
 // webpack's dynamic require is not an ESM concept; every parser is collected
 // eagerly so $parseContent stays synchronous for its callers.
-const parsers = import.meta.glob("./parser/*.js", { eager: true });
+// Test files are excluded explicitly: they sit beside the parsers, and a
+// `./parser/*.js` glob without this negation bundles vitest and chai into the
+// production build (caught by measuring the payload, not by the build passing).
+const parsers = import.meta.glob(["./parser/*.js", "!./parser/*.test.js"], {
+  eager: true,
+});
 
 const CategoryPlugin = {
   install(Vue, { router }) {
