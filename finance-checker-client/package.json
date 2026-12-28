@@ -2,6 +2,9 @@
   "name": "finance-checker",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "vite",
     "serve": "vite",
@@ -31,8 +34,8 @@
     "autoprefixer": "^10.4.20",
     "eslint": "^7.17.0",
     "eslint-plugin-vue": "^7.4.0",
-    "sass": "1.32.13",
-    "vite": "^8.4.6"
+    "sass": "~1.70.0",
+    "vite": "^7.3.8"
   },
   "eslintConfig": {
     "root": true,

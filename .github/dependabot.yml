@@ -1,0 +1,41 @@
+version: 2
+
+# Why this file exists: Dependabot opened PR #33, bumping vite 5.4.21 -> 8.4.6.
+# @vitejs/plugin-vue2's peer range stops at vite 7, so that merge made
+# `npm install` fail outright on master. The Vue-2 blog also has no upgrade
+# path for the Vue-2 package family below; those majors are Vue 3 / Vuex 4 and
+# would break the app today.
+
+updates:
+  - package-ecosystem: npm
+    directory: /finance-checker-client
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      # Vite majors are bounded by @vitejs/plugin-vue2's peer dependency.
+      # Moving past 7 requires porting off plugin-vue2 first.
+      - dependency-name: vite
+        update-types: ["version-update:semver-major"]
+
+      # The Vue 2 family: majors are Vue 3-era packages. The port is a planned
+      # effort, not a bot merge.
+      - dependency-name: vue
+        update-types: ["version-update:semver-major"]
+      - dependency-name: vue-router
+        update-types: ["version-update:semver-major"]
+      - dependency-name: vuex
+        update-types: ["version-update:semver-major"]
+      - dependency-name: vue-chartjs
+        update-types: ["version-update:semver-major"]
+      - dependency-name: vue-js-modal
+        update-types: ["version-update:semver-major"]
+      - dependency-name: vue-tour
+        update-types: ["version-update:semver-major"]
+      - dependency-name: vue-lazyload
+        update-types: ["version-update:semver-major"]
+      - dependency-name: element-ui
+        update-types: ["version-update:semver-major"]
+      # eslint >= 8 needs a flat-config rewrite; not a bot's call.
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
