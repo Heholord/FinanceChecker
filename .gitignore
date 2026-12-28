@@ -11,3 +11,4 @@ categorizer*.json
 *_bak/
 !data.demo.json
 /resources/mydata
+/.scratch/
