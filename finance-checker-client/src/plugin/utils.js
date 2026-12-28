@@ -1,4 +1,6 @@
-export const moment = require("moment");
+import moment from "moment";
+
+export { moment };
 const dataVersionNumber = 2;
 export const dataVersion = "v" + dataVersionNumber;
 
@@ -43,7 +45,7 @@ export function flatten(category) {
     () => {
       // leaf function
       returnValue = category;
-    }
+    },
   );
   return returnValue;
 }
@@ -137,7 +139,7 @@ export function fillUpHistoricalData(
   returnValue,
   date,
   dataStartDate,
-  dataEndDate
+  dataEndDate,
 ) {
   const dateList = getDateList(date, dataStartDate, dataEndDate);
 
@@ -183,7 +185,7 @@ export function actOnCategory(
   category,
   subCategoryFunction,
   categoryFunction,
-  leafFunction
+  leafFunction,
 ) {
   if (Array.isArray(category)) {
     if (leafFunction) leafFunction();

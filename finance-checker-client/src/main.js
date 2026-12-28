@@ -11,8 +11,7 @@ import elemLocale from "element-ui/lib/locale/lang/en";
 import vmodal from "vue-js-modal";
 import store from "./plugin/store";
 import VueLazyload from "vue-lazyload";
-
-require("vue-tour/dist/vue-tour.css");
+import "vue-tour/dist/vue-tour.css";
 
 Vue.use(Element, { locale: elemLocale });
 Vue.use(CategoryPlugin, { router });
@@ -26,6 +25,7 @@ new Vue({
   el: "#app",
   router,
   store,
-  components: { App },
-  template: "<App/>"
+  // A render function instead of `template: "<App/>"` keeps the runtime-only
+  // build of Vue in the bundle (no in-browser template compiler).
+  render: h => h(App)
 });

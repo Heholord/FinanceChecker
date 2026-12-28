@@ -8,11 +8,11 @@
           :class="{ active: isActive('/visualize') }"
           @click="$routeTo('/visualize')"
         >
-          <img v-lazy="require('@/assets/avatars/data-s.svg')" />
+          <img v-lazy="imgDataS" />
           <span>Visualization</span>
         </li>
         <li class="br-soft" :class="{ active: isActive('/manage') }" @click="$routeTo('/manage')">
-          <img v-lazy="require('@/assets/avatars/manage-s.svg')" />
+          <img v-lazy="imgManageS" />
           <span>Management</span>
         </li>
       </ul>
@@ -21,9 +21,16 @@
 </template>
 
 <script>
+import dataS from "@/assets/avatars/data-s.svg";
+import manageS from "@/assets/avatars/manage-s.svg";
+import { asset } from "@/assets/assets";
+
 export default {
   props: {
     img: String
+  },
+  data() {
+    return { imgDataS: dataS, imgManageS: manageS };
   },
   methods: {
     isActive(path) {
@@ -32,7 +39,7 @@ export default {
   },
   computed: {
     getImage() {
-      return require("@/assets/" + this.img);
+      return asset(this.img);
     }
   }
 };

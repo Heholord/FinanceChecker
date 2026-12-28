@@ -24,7 +24,7 @@ import {
 
 Vue.use(Vuex);
 
-const debug = process.env.NODE_ENV !== "production";
+const debug = import.meta.env.DEV;
 
 const store = new Vuex.Store({
   state: {

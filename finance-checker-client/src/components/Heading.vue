@@ -3,7 +3,8 @@
     <div class="bar primary2" />
     <img
       class="logo"
-      v-lazy="require('@/assets/logo/fc_w_text_i.png')"
+      v-lazy="logo"
+      alt="FinanceChecker"
       @click="$routeTo('/')"
     />
     <div class="center-content content">
@@ -13,15 +14,21 @@
 </template>
 
 <script>
+import logoImage from "@/assets/logo/fc_w_text_i.png";
+import { asset } from "@/assets/assets";
+
 export default {
   name: "Heading",
   components: {},
   props: {
     heading: String
   },
+  data() {
+    return { logo: logoImage };
+  },
   computed: {
     getImage() {
-      return require("@/assets/" + this.img);
+      return asset(this.img);
     }
   }
 };

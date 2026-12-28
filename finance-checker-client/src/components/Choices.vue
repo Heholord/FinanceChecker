@@ -26,6 +26,9 @@
 </template>
 
 <script>
+import { asset } from "@/assets/assets";
+import waitingImage from "@/assets/avatars/waiting_i.svg";
+
 export default {
   name: "Choices",
   props: {
@@ -49,11 +52,11 @@ export default {
   methods: {
     getImage(choice) {
       if (choice.image) {
-        return require("@/assets/" + choice.image)
+        return asset(choice.image);
       } else if (choice.info) {
-        return require("@/assets/avatars/waiting_i.svg")
+        return waitingImage;
       }
-      return undefined
+      return undefined;
     },
   },
 }

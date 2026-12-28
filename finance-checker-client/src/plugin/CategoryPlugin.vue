@@ -2,6 +2,10 @@
 import palette from "google-palette";
 import { isEmpty } from "./utils";
 
+// webpack's dynamic require is not an ESM concept; every parser is collected
+// eagerly so $parseContent stays synchronous for its callers.
+const parsers = import.meta.glob("./parser/*.js", { eager: true });
+
 const CategoryPlugin = {
   install(Vue, { router }) {
     Vue.mixin({
@@ -11,7 +15,10 @@ const CategoryPlugin = {
     });
 
     Vue.prototype.$parseContent = (content, bank) => {
-      let bankParser = require("@/plugin/parser/" + bank + ".js");
+      const bankParser = parsers["./parser/" + bank + ".js"];
+      if (!bankParser) {
+        throw new Error(`No parser registered for bank "${bank}"`);
+      }
       return bankParser.parse(content);
     };
 

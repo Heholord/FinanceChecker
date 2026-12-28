@@ -30,6 +30,7 @@
 import Choices from "@/components/Choices";
 import Heading from "@/components/Heading";
 import { convert } from "@/plugin/utils.js";
+import demoEntries from "@/assets/data.demo.json";
 
 export default {
   name: "RootView",
@@ -124,8 +125,7 @@ export default {
       if (choice.route) this.$routeTo(choice.route);
     },
     uploadDummy() {
-      let mergeEntries = require("@/assets/data.demo.json");
-      this.updateStore(mergeEntries);
+      this.updateStore(demoEntries);
     },
     updateStore(data, doneAction) {
       data = convert(data);

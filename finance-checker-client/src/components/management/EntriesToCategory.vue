@@ -82,7 +82,7 @@
 <script>
 import { flatten, getCategoryPath } from "@/plugin/utils";
 import CategoryTree from "@/components/CategoryTree";
-const stringSimilarity = require("string-similarity");
+import stringSimilarity from "string-similarity";
 
 export default {
   name: "EntriesToCategory",
