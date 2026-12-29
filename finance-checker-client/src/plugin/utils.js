@@ -703,15 +703,23 @@ export function updateElem(data, oldValue, newValue) {
  * Removes one entry from its day bucket. Lookup is by IDENTITY (indexOf), so
  * `oldValue` must be the very object stored in the array.
  *
- * KNOWN BUG (ticket 19): when oldValue is not in the list, indexOf returns -1
- * and splice(-1, 1) removes the LAST entry of that day -- silent data loss.
+ * A missing entry is a silent no-op: no bucket, or an entry that is not in
+ * the list (indexOf === -1), leaves the data untouched. Previously
+ * splice(-1, 1) removed the LAST entry of the day -- silent data loss.
  *
  * @param {object} data year -> month -> day -> entries, mutated in place
  * @param {object} oldValue the entry object to remove
+ * @returns {boolean} true when an entry was removed, false when nothing matched
  */
 export function deleteElem(data, oldValue) {
-  let dateList = data[oldValue.year][oldValue.month][oldValue.day];
-  dateList.splice(dateList.indexOf(oldValue), 1);
+  const dateList = data[oldValue.year] && data[oldValue.year][oldValue.month]
+    ? data[oldValue.year][oldValue.month][oldValue.day]
+    : undefined;
+  if (!dateList) return false;
+  const index = dateList.indexOf(oldValue);
+  if (index === -1) return false;
+  dateList.splice(index, 1);
+  return true;
 }
 
 /**

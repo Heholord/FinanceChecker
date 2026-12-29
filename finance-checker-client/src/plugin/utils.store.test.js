@@ -184,18 +184,34 @@ describe("insertElem / deleteElem / updateElem", () => {
   // Fixing them is ticket 19, not this ticket. Do not "fix" silently.
   // ---------------------------------------------------------------
 
-  it("KNOWN BUG: deleting an element that is not there removes the last one", () => {
+  it("is a silent no-op when the element is not in the list", () => {
     const data = tree();
-    deleteElem(data, { ...entry("1", "not in this list") });
-    // indexOf -> -1, and splice(-1, 1) deletes from the end.
-    expect(data["2020"].May["1"].map((e) => e.amount)).toEqual(["-1"]);
+    const before = JSON.stringify(data);
+    expect(deleteElem(data, { ...entry("1", "not in this list") })).toBe(false);
+    expect(JSON.stringify(data)).toBe(before);
   });
 
-  it("KNOWN BUG: moving an entry to another day throws", () => {
+  it("is a silent no-op for a day bucket that does not exist", () => {
+    const data = tree();
+    expect(deleteElem(data, { ...entry("1", "-1"), month: "June" })).toBe(false);
+    expect(data["2020"].May["1"]).toHaveLength(2);
+  });
+
+  it("reports true and removes exactly the target when found", () => {
+    const data = tree();
+    expect(deleteElem(data, data["2020"].May["1"][0])).toBe(true);
+    expect(data["2020"].May["1"]).toHaveLength(1);
+  });
+
+  it("KNOWN BUG (still open, bug 2): moving an entry between days duplicates it", () => {
     const data = tree();
     const target = data["2020"].May["1"][0];
-    // updateElem passes the day array where a full store is expected.
-    expect(() => updateElem(data, target, { ...target, day: "2" })).toThrow(TypeError);
+    // updateElem passes the day array where a full store is expected, so
+    // deleteElem now no-ops (it used to throw) and insertElem appends the
+    // moved entry while the old one stays.
+    updateElem(data, target, { ...target, day: "2" });
+    expect(data["2020"].May["1"]).toHaveLength(2);
+    expect(data["2020"].May["2"]).toHaveLength(2);
   });
 });
 
