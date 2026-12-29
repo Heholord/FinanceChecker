@@ -47,11 +47,8 @@ const store = new Vuex.Store({
       );
     },
     findCategory: (state) => (path) => {
-      let parts = [];
-      if (strStartsWith(path, ["in", "out", "save"])) {
-        parts = path.split(".");
-      }
-      return resolveCategory(parts, state.categories);
+      if (!strStartsWith(path, ["in", "out", "save"])) return state.categories;
+      return resolveCategory(path, state.categories);
     },
     /**
      * TODO: this should only be a filter

@@ -285,35 +285,28 @@ export function strStartsWith(str, list) {
 }
 
 /**
- * Walks a category tree along a path that has already been split into
- * segments (e.g. "out.food" -> ["out", "food"]).
+ * Resolves a dotted category path against a category tree.
  *
- * Category tree shape: branches are objects keyed by category name, leaves
- * are arrays of info strings (e.g. categories.out.food = ["MIGROS", ...]).
- * An empty `parts` array returns `data` itself, which is how the store gets
- * the whole tree for a root-level filter.
+ * Tree shape: branches are objects keyed by category name, leaves are arrays
+ * of info strings (categories.out.food = ["MIGROS", ...]). An empty path
+ * returns the tree itself. Missing or unknown segments return undefined --
+ * the walk stops instead of indexing `undefined`.
  *
- * Missing segments: a missing *last* segment yields `undefined`; a missing
- * intermediate segment throws (`undefined[part]`), since the walk indexes
- * directly. Callers currently pass paths that originate from the category
- * tree UI, so missing intermediate segments shouldn't happen.
+ * Only caller: the `findCategory` getter in store.js, which calls this for
+ * paths starting with "in"/"out"/"save" and returns the whole tree otherwise.
  *
- * Only caller: the `findCategory` getter in store.js, which splits paths that
- * start with "in"/"out"/"save" and resolves anything else to the whole tree.
- * (`buildCategory` / `addToCategory` in store.js do a similar manual walk and
- * carry a TODO to reuse a common helper.)
- *
- * @param {string[]} parts path segments, root first; [] for the whole tree
- * @param {object} data category tree to walk (branches object, leaves array)
- * @returns {object|string[]|undefined} node at that path
+ * @param {string} path dotted path, e.g. "out.food"; "" for the whole tree
+ * @param {object} data category tree (branches objects, leaves arrays)
+ * @returns {object|string[]|undefined} the node at that path
  */
-export function resolveCategory(parts, data) {
-  if (parts.length > 0) {
-    let smallerParts = parts.slice(1);
-    return resolveCategory(smallerParts, data[parts[0]]);
-  } else {
-    return data;
+export function resolveCategory(path, data) {
+  let node = data;
+  for (const part of path.split(".")) {
+    if (part === "") return node;
+    if (node === null || node === undefined) return undefined;
+    node = node[part];
   }
+  return node;
 }
 
 /**

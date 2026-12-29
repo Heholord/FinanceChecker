@@ -80,8 +80,14 @@ describe("category tree", () => {
   });
 
   it("resolves a dotted path", () => {
-    expect(resolveCategory(["food"], tree)).toEqual(["MIGROS", "BILLA"]);
-    expect(resolveCategory([], tree)).toBe(tree);
+    expect(resolveCategory("food", tree)).toEqual(["MIGROS", "BILLA"]);
+    expect(resolveCategory("", tree)).toBe(tree);
+    expect(resolveCategory("out.food", { out: tree })).toEqual([
+      "MIGROS",
+      "BILLA",
+    ]);
+    expect(resolveCategory("missing", tree)).toBeUndefined();
+    expect(resolveCategory("missing.deeper", tree)).toBeUndefined();
   });
 
   it("reads the first and last segment of a path", () => {
