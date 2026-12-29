@@ -6,7 +6,6 @@ import {
   findEarliestLatestDate,
   fillUpHistoricalData,
   addToCategory,
-  actOnCategory,
   strStartsWith,
   resolveCategory,
   getDataByDate,
@@ -74,19 +73,14 @@ const store = new Vuex.Store({
       const category = getters.findCategory(categoryPath);
 
       // create flat category structure of all subcategories (if category is a leaf then create an all-subcategory)
-      actOnCategory(
-        category,
-        (key, subCategory) => {
-          //subcategory function
-          categoryList[key] = flatten(subCategory);
-        },
-        () => {}, //category function
-        () => {
-          //leaf function
-          categoryList["all"] = category;
-          returnValue.all = { value: 0, values: {}, entries: [] }; //cummulative values, historical values, entities with info
-        },
-      );
+      if (Array.isArray(category)) {
+        categoryList["all"] = category;
+        returnValue.all = { value: 0, values: {}, entries: [] }; //cummulative values, historical values, entities with info
+      } else if (category && typeof category === "object") {
+        Object.keys(category).forEach((key) => {
+          categoryList[key] = flatten(category[key]);
+        });
+      }
 
       const data = getDataByDate(state.data, date);
 

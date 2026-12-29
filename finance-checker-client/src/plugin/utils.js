@@ -33,21 +33,19 @@ export function isEmpty(obj) {
   return true;
 }
 
+/**
+ * Flattens a category branch into its list of leaf entries.
+ *
+ * A leaf (an array) is copied, never returned by reference; a branch is
+ * walked recursively. Input that is neither an array nor an object yields [].
+ *
+ * @param {object|string[]} categoryTree branch (object) or leaf (string[])
+ * @returns {string[]} all leaf entries in depth-first order
+ */
 export function flatten(categoryTree) {
-  let returnValue = [];
-  actOnCategory(
-    categoryTree,
-    (key, subCategory) => {
-      //subcategory function
-      returnValue.push(...flatten(subCategory));
-    },
-    () => {}, //category function
-    () => {
-      // leaf function
-      returnValue = categoryTree;
-    },
-  );
-  return returnValue;
+  if (Array.isArray(categoryTree)) return [...categoryTree];
+  if (!categoryTree || typeof categoryTree !== "object") return [];
+  return Object.values(categoryTree).flatMap(flatten);
 }
 
 export function forEachYear(data, callback) {
@@ -277,32 +275,6 @@ export function addToCategory(returnValue, category, dateSelection, elem) {
   return returnValue;
 }
 
-/**
- *  There are two states of categories. First is when the category is a leaf. Second is when the category contians subcategories.
- *
- * @param {object} category Category-tree
- * @param {function} subCategoryFunction Callback: When underling structure are subcategories
- * @param {function} categoryFunction Callback: What shoud happen to current category
- * @param {function} leafFunction Callback: If current category is an array then it's a leave category.
- */
-export function actOnCategory(
-  categoryTree,
-  subCategoryFunction,
-  categoryFunction,
-  leafFunction,
-) {
-  if (Array.isArray(categoryTree)) {
-    if (leafFunction) leafFunction();
-  } else if (typeof categoryTree === "object") {
-    if (subCategoryFunction) {
-      Object.keys(categoryTree).forEach((catKey) => {
-        subCategoryFunction(catKey, categoryTree[catKey]);
-      });
-    }
-    if (categoryFunction) categoryFunction();
-  }
-}
-
 export function strStartsWith(str, list) {
   for (let elem in list) {
     if (str.startsWith(list[elem])) {
@@ -321,18 +293,24 @@ export function resolveCategory(parts, data) {
   }
 }
 
+/**
+ * Turns a category tree into the nested {id, label, children} shape the
+ * Element UI tree component consumes.
+ *
+ * @param {string|undefined} path dotted path of the parent, "" at the root
+ * @param {object|string[]} cat branch (object) or leaf (string[])
+ * @returns {Array<{id: string, label: string, children: Array}>} leaves -> []
+ */
 export function renderCategory(path, cat) {
-  let returnValue = [];
-
-  actOnCategory(cat, (key, subCategory) => {
+  if (!cat || Array.isArray(cat)) return [];
+  return Object.keys(cat).map((key) => {
     const newPath = isEmpty(path) ? key : path + "." + key;
-    returnValue.push({
+    return {
       id: newPath,
       label: key,
-      children: renderCategory(newPath, subCategory),
-    });
+      children: renderCategory(newPath, cat[key]),
+    };
   });
-  return returnValue;
 }
 
 /**

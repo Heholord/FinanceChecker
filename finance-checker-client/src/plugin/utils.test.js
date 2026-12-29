@@ -2,12 +2,12 @@ import { describe, it, expect } from "vitest";
 import {
   isEmpty,
   flatten,
+  renderCategory,
   firstPartOfCategory,
   getYear,
   getMonthAsString,
   getMonthAsNr,
   resolveCategory,
-  actOnCategory,
   strStartsWith,
 } from "./utils.js";
 
@@ -46,20 +46,36 @@ describe("category tree", () => {
     expect(flatten({ a: ["X"], b: { c: ["Y"] } })).toEqual(["X", "Y"]);
   });
 
-  it("visits branches and leaves exactly once per node", () => {
-    const seen = [];
-    actOnCategory(
-      tree,
-      (key) => seen.push("branch:" + key),
-      () => seen.push("category"),
-      () => seen.push("leaf"),
-    );
-    expect(seen.filter((s) => s.startsWith("branch:")).sort()).toEqual([
-      "branch:food",
-      "branch:rent",
+  it("copies a leaf instead of returning the caller's array", () => {
+    const leaf = ["MIGROS", "BILLA"];
+    const result = flatten(leaf);
+    expect(result).toEqual(leaf);
+    expect(result).not.toBe(leaf);
+  });
+
+  it("returns an empty list for nullish or scalar input", () => {
+    expect(flatten(null)).toEqual([]);
+    expect(flatten(undefined)).toEqual([]);
+    expect(flatten("not-a-tree")).toEqual([]);
+  });
+
+  it("renders a tree into the nested {id, label, children} shape", () => {
+    const nested = { out: { food: ["MIGROS"], rent: ["HAUSVERWALTUNG"] } };
+    expect(renderCategory("", nested)).toEqual([
+      {
+        id: "out",
+        label: "out",
+        children: [
+          { id: "out.food", label: "food", children: [] },
+          { id: "out.rent", label: "rent", children: [] },
+        ],
+      },
     ]);
-    expect(seen).toContain("category");
-    expect(seen).not.toContain("leaf");
+  });
+
+  it("renders an empty list for a leaf or nullish node", () => {
+    expect(renderCategory("", ["A"])).toEqual([]);
+    expect(renderCategory("", null)).toEqual([]);
   });
 
   it("resolves a dotted path", () => {
