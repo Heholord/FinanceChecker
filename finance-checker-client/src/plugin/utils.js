@@ -284,6 +284,29 @@ export function strStartsWith(str, list) {
   return false;
 }
 
+/**
+ * Walks a category tree along a path that has already been split into
+ * segments (e.g. "out.food" -> ["out", "food"]).
+ *
+ * Category tree shape: branches are objects keyed by category name, leaves
+ * are arrays of info strings (e.g. categories.out.food = ["MIGROS", ...]).
+ * An empty `parts` array returns `data` itself, which is how the store gets
+ * the whole tree for a root-level filter.
+ *
+ * Missing segments: a missing *last* segment yields `undefined`; a missing
+ * intermediate segment throws (`undefined[part]`), since the walk indexes
+ * directly. Callers currently pass paths that originate from the category
+ * tree UI, so missing intermediate segments shouldn't happen.
+ *
+ * Only caller: the `findCategory` getter in store.js, which splits paths that
+ * start with "in"/"out"/"save" and resolves anything else to the whole tree.
+ * (`buildCategory` / `addToCategory` in store.js do a similar manual walk and
+ * carry a TODO to reuse a common helper.)
+ *
+ * @param {string[]} parts path segments, root first; [] for the whole tree
+ * @param {object} data category tree to walk (branches object, leaves array)
+ * @returns {object|string[]|undefined} node at that path
+ */
 export function resolveCategory(parts, data) {
   if (parts.length > 0) {
     let smallerParts = parts.slice(1);
