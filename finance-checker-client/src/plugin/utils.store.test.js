@@ -172,11 +172,20 @@ describe("insertElem / deleteElem / updateElem", () => {
     expect(data["2020"].May["1"][0].amount).toBe("-2");
   });
 
-  it("updates in place when the day does not change", () => {
+  it("replaces an entry when the day does not change", () => {
     const data = tree();
     const target = data["2020"].May["1"][1];
     updateElem(data, target, { ...target, amount: "-99" });
-    expect(data["2020"].May["1"][1].amount).toBe("-99");
+    const amounts = data["2020"].May["1"].map((e) => e.amount);
+    expect(amounts).toHaveLength(2);
+    expect(amounts.sort()).toEqual(["-1", "-99"]);
+  });
+
+  it("same-day edit moves the entry to the end of its bucket (order is not significant)", () => {
+    const data = tree();
+    const target = data["2020"].May["1"][0];
+    updateElem(data, target, { ...target, amount: "-99" });
+    expect(data["2020"].May["1"].map((e) => e.amount)).toEqual(["-2", "-99"]);
   });
 
   // ---------------------------------------------------------------

@@ -671,38 +671,21 @@ export function convert(oldData) {
 }
 
 /**
- * Replaces an entry, in place when the date did not change, otherwise by
- * removing it from the old bucket and inserting it into the new one.
+ * Replaces an entry: remove the old one (a silent no-op when it is not there,
+ * see deleteElem) and insert the new one, which is bucketed by its own
+ * year/month/day.
  *
- * Lookup is by IDENTITY (indexOf), so `oldValue` must be the very object
- * stored in the array. If it is not found, the new value is inserted rather
- * than silently dropped -- updating an entry that is no longer there behaves
- * as an insert.
+ * Deliberately no same-day special case: delete + insert produces the same
+ * contents in every case, and nothing in the app depends on the order of
+ * entries within one day bucket. A same-day edit therefore moves the entry to
+ * the end of its bucket; a cross-day edit moves it to the new day.
  *
  * @param {object} data year -> month -> day -> entries, mutated in place
- * @param {object} oldValue entry to replace
- * @param {object} newValue replacement entry (its year/month/day decide the bucket)
+ * @param {object} oldValue entry to replace (looked up by identity)
+ * @param {object} newValue replacement entry
  */
 export function updateElem(data, oldValue, newValue) {
-  const sameDay =
-    oldValue.year === newValue.year &&
-    oldValue.month === newValue.month &&
-    oldValue.day === newValue.day;
-
-  if (sameDay) {
-    const yearBucket = data[oldValue.year];
-    const monthBucket = yearBucket ? yearBucket[oldValue.month] : undefined;
-    const dateList = monthBucket ? monthBucket[oldValue.day] : undefined;
-    const index = dateList ? dateList.indexOf(oldValue) : -1;
-    if (index !== -1) {
-      dateList.splice(index, 1, newValue);
-      return;
-    }
-  } else {
-    // Moving to another day: remove from the old bucket (a no-op when the
-    // object is not there) and then insert into the new one.
-    deleteElem(data, oldValue);
-  }
+  deleteElem(data, oldValue);
   insertElem(data, newValue);
 }
 
