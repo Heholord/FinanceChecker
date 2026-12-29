@@ -145,48 +145,63 @@ function isRealDay(year, monthIndex, day) {
   return day <= max;
 }
 
-/** Bucket key triple -> comparable tuple, or null when the keys are unusable. */
-function toDayTuple(year, month, day) {
-  const yearNumber = Number(year);
-  const monthIndex = monthNumber(month);
-  const dayNumber = Number(day);
-  if (!Number.isInteger(yearNumber) || monthIndex === -1) return null;
-  if (
-    !Number.isInteger(dayNumber) ||
-    !isRealDay(yearNumber, monthIndex, dayNumber)
-  ) {
-    return null;
+/**
+ * Earliest or latest valid day within one year's bucket, by month order and
+ * then day order. Reads month/day keys only until it finds a valid one.
+ */
+function boundInYear(yearKey, yearData, latest) {
+  const year = Number(yearKey);
+  const months = Object.keys(yearData)
+    .map((name) => ({ name, index: monthNumber(name) }))
+    .filter((m) => m.index !== -1)
+    .sort((a, b) => (latest ? b.index - a.index : a.index - b.index));
+
+  for (const { name, index } of months) {
+    const dayBuckets = yearData[name];
+    const days = Object.keys(dayBuckets)
+      .map(Number)
+      .filter((day) => Number.isInteger(day) && isRealDay(year, index, day))
+      .sort((a, b) => (latest ? b - a : a - b));
+    if (days.length > 0) return { year, month: index, day: days[0] };
   }
-  return { year: yearNumber, month: monthIndex, day: dayNumber };
+  return null;
 }
 
 /**
- * Earliest and latest day that has an entry, from the year/month/day bucket
- * keys themselves. No date parsing: the keys are "YYYY" / month name / day
- * number, so the bounds are found by comparing (year, month, day) tuples.
- * Unparseable bucket keys (unknown month name, impossible day) are skipped.
+ * Earliest and latest day that has an entry, read off the year/month/day
+ * hierarchy instead of scanning every day bucket: the first valid year in
+ * order, then the first valid month in it, then the first valid day in that
+ * month (and the same in reverse for the upper bound). No date parsing, no
+ * moment, no locale dependence beyond replaceMonthName().
+ *
+ * Invalid keys (unknown month name, impossible day) are skipped; if a whole
+ * boundary year turns out to contain none, the next year in order is tried.
  *
  * @param {object} data year -> month -> day -> entries
  * @returns {[Date, Date]} [earliest, latest] at local midnight; extreme
  *   sentinels (9999-12-31 / 0000-01-01) when `data` has no usable bucket
  */
 export function findEarliestLatestDate(data) {
+  const years = Object.keys(data || {})
+    .filter((key) => Number.isInteger(Number(key)))
+    .sort((a, b) => Number(a) - Number(b));
+
   let earliest = null;
+  for (const yearKey of years) {
+    earliest = boundInYear(yearKey, data[yearKey], false);
+    if (earliest) break;
+  }
+
   let latest = null;
+  for (let i = years.length - 1; i >= 0; i--) {
+    latest = boundInYear(years[i], data[years[i]], true);
+    if (latest) break;
+  }
 
-  const before = (a, b) =>
-    a.year - b.year || a.month - b.month || a.day - b.day;
-
-  forEachDay(data, (year, month, day) => {
-    const tuple = toDayTuple(year, month, day);
-    if (tuple === null) return;
-    if (earliest === null || before(tuple, earliest) < 0) earliest = tuple;
-    if (latest === null || before(tuple, latest) > 0) latest = tuple;
-  });
-
-  if (earliest === null) {
+  if (earliest === null || latest === null) {
     return [new Date("9999-12-31T00:00:00"), new Date("0000-01-01T00:00:00")];
   }
+
   const toDate = (t) =>
     new Date(
       String(t.year).padStart(4, "0") +

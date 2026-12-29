@@ -85,6 +85,17 @@ describe("findEarliestLatestDate", () => {
     expect(latest.toLocaleDateString("en-CA")).toBe("2020-04-30");
   });
 
+  it("falls through to the next valid year when the earliest year has none", () => {
+    const data = {
+      2014: { Smarch: { 4: [] } },
+      2015: { January: { 2: [] } },
+      2016: { December: { 31: [] } },
+    };
+    const [earliest, latest] = findEarliestLatestDate(data);
+    expect(earliest.toLocaleDateString("en-CA")).toBe("2015-01-02");
+    expect(latest.toLocaleDateString("en-CA")).toBe("2016-12-31");
+  });
+
   it("knows leap years", () => {
     const [leapEarly, leapLate] = findEarliestLatestDate({
       2020: { February: { 29: [] } },
