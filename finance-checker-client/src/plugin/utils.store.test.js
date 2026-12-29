@@ -203,15 +203,34 @@ describe("insertElem / deleteElem / updateElem", () => {
     expect(data["2020"].May["1"]).toHaveLength(1);
   });
 
-  it("KNOWN BUG (still open, bug 2): moving an entry between days duplicates it", () => {
+  it("moves an entry to another day, without leaving a copy behind", () => {
     const data = tree();
     const target = data["2020"].May["1"][0];
-    // updateElem passes the day array where a full store is expected, so
-    // deleteElem now no-ops (it used to throw) and insertElem appends the
-    // moved entry while the old one stays.
-    updateElem(data, target, { ...target, day: "2" });
-    expect(data["2020"].May["1"]).toHaveLength(2);
-    expect(data["2020"].May["2"]).toHaveLength(2);
+    const moved = { ...target, day: "2", amount: "-10" };
+    updateElem(data, target, moved);
+    expect(data["2020"].May["1"].map((e) => e.amount)).toEqual(["-2"]);
+    expect(data["2020"].May["2"].map((e) => e.amount)).toEqual(["-3", "-10"]);
+  });
+
+  it("creates the target bucket when moving to a day that has no entries yet", () => {
+    const data = tree();
+    const target = data["2020"].May["1"][1];
+    updateElem(data, target, { ...target, month: "June", day: "9" });
+    expect(data["2020"].June["9"]).toHaveLength(1);
+    expect(data["2020"].May["1"]).toHaveLength(1);
+  });
+
+  it("inserts when the entry to update is not in the store", () => {
+    const data = tree();
+    updateElem(data, { ...entry("1", "ghost") }, entry("1", "-42"));
+    expect(data["2020"].May["1"].map((e) => e.amount)).toEqual(["-1", "-2", "-42"]);
+  });
+
+  it("does not replace the last entry when a same-day target is missing", () => {
+    const data = tree();
+    updateElem(data, { ...entry("1", "ghost") }, entry("1", "-42"));
+    expect(data["2020"].May["1"].some((e) => e.amount === "-42")).toBe(true);
+    expect(data["2020"].May["1"].filter((e) => e.amount === "-2")).toHaveLength(1);
   });
 });
 

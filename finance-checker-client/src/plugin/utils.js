@@ -672,31 +672,38 @@ export function convert(oldData) {
 
 /**
  * Replaces an entry, in place when the date did not change, otherwise by
- * deleting it from the old bucket and inserting it into the new one.
+ * removing it from the old bucket and inserting it into the new one.
  *
- * KNOWN BUG (ticket 19): the cross-day branch passes the DAY ARRAY to
- * deleteElem(), which expects the whole store, and throws TypeError.
- * Same-day replaces are fine.
+ * Lookup is by IDENTITY (indexOf), so `oldValue` must be the very object
+ * stored in the array. If it is not found, the new value is inserted rather
+ * than silently dropped -- updating an entry that is no longer there behaves
+ * as an insert.
  *
  * @param {object} data year -> month -> day -> entries, mutated in place
- * @param {object} oldValue entry to replace (must be the same object that is
- *   in the array: lookup is by identity via indexOf)
- * @param {object} newValue replacement entry
+ * @param {object} oldValue entry to replace
+ * @param {object} newValue replacement entry (its year/month/day decide the bucket)
  */
 export function updateElem(data, oldValue, newValue) {
-  let dateList = data[oldValue.year][oldValue.month][oldValue.day];
-  if (
-    // if on same day
+  const sameDay =
     oldValue.year === newValue.year &&
     oldValue.month === newValue.month &&
-    oldValue.day === newValue.day
-  ) {
-    dateList.splice(dateList.indexOf(oldValue), 1, newValue);
+    oldValue.day === newValue.day;
+
+  if (sameDay) {
+    const yearBucket = data[oldValue.year];
+    const monthBucket = yearBucket ? yearBucket[oldValue.month] : undefined;
+    const dateList = monthBucket ? monthBucket[oldValue.day] : undefined;
+    const index = dateList ? dateList.indexOf(oldValue) : -1;
+    if (index !== -1) {
+      dateList.splice(index, 1, newValue);
+      return;
+    }
   } else {
-    // if on different day
-    deleteElem(dateList, oldValue);
-    insertElem(data, newValue);
+    // Moving to another day: remove from the old bucket (a no-op when the
+    // object is not there) and then insert into the new one.
+    deleteElem(data, oldValue);
   }
+  insertElem(data, newValue);
 }
 
 /**
