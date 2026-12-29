@@ -47,19 +47,47 @@ describe("findEarliestLatestDate", () => {
     expect(earliest.getTime()).toBeLessThan(latest.getTime());
   });
 
-  // KNOWN BUG (ticket 19): the function builds its dates with
-  // moment(year + "-" + month + "-" + day, "YYYY-MM-DD"), but `month` is a
-  // NAME. moment then misparses: "2015-September-7" becomes 2015-07-01 and
-  // "2018-December-31" is invalid (silently skipped). So the bounds are not
-  // the real bounds -- they are "first day of the first year" and "first day
-  // of the last month that happened to parse".
-  it("KNOWN BUG: returns first-of-year / first-of-last-month, not the real span", () => {
+  it("returns the real first and last populated day, not the start of a month", () => {
     const [earliest, latest] = findEarliestLatestDate(fixture.data);
-    expect(earliest.toLocaleDateString("en-CA")).toBe("2015-01-01");
-    expect(latest.toLocaleDateString("en-CA")).toBe("2018-12-01");
-    // The truth, from the bucket keys themselves:
-    expect(fixture.data["2015"]["January"]).toBeDefined();
-    expect(fixture.data["2018"]["December"]).toBeDefined();
+    expect(earliest.toLocaleDateString("en-CA")).toBe("2015-01-02");
+    expect(latest.toLocaleDateString("en-CA")).toBe("2018-12-31");
+  });
+
+  it("keeps years whose only days are > 12 (the old parser dropped those)", () => {
+    const data = { 2015: { January: { 13: [], 31: [] } } };
+    const [earliest, latest] = findEarliestLatestDate(data);
+    expect(earliest.toLocaleDateString("en-CA")).toBe("2015-01-13");
+    expect(latest.toLocaleDateString("en-CA")).toBe("2015-01-31");
+  });
+
+  it("accepts localised month keys through replaceMonthName", () => {
+    const data = { 2015: { "Jänner": { 5: [] }, "März": { 9: [] } } };
+    const [earliest, latest] = findEarliestLatestDate(data);
+    expect(earliest.toLocaleDateString("en-CA")).toBe("2015-01-05");
+    expect(latest.toLocaleDateString("en-CA")).toBe("2015-03-09");
+  });
+
+  it("skips impossible days (Feb 30, Apr 31) and unknown months", () => {
+    const data = {
+      2020: { February: { 30: [], 28: [] }, April: { 31: [], 30: [] }, Smarch: { 4: [] } },
+    };
+    const [earliest, latest] = findEarliestLatestDate(data);
+    expect(earliest.toLocaleDateString("en-CA")).toBe("2020-02-28");
+    expect(latest.toLocaleDateString("en-CA")).toBe("2020-04-30");
+  });
+
+  it("knows leap years", () => {
+    const [leapEarly, leapLate] = findEarliestLatestDate({ 2020: { February: { 29: [] } } });
+    expect(leapEarly.toLocaleDateString("en-CA")).toBe("2020-02-29");
+    expect(leapLate.toLocaleDateString("en-CA")).toBe("2020-02-29");
+    const [nonLeap] = findEarliestLatestDate({ 2019: { February: { 29: [], 28: [] } } });
+    expect(nonLeap.toLocaleDateString("en-CA")).toBe("2019-02-28");
+  });
+
+  it("returns the extreme sentinels for an empty store", () => {
+    const [earliest, latest] = findEarliestLatestDate({});
+    expect(earliest.getFullYear()).toBe(9999);
+    expect(latest.getFullYear()).toBe(0);
   });
 });
 

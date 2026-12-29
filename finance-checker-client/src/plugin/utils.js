@@ -33,10 +33,10 @@ export function isEmpty(obj) {
   return true;
 }
 
-export function flatten(category) {
+export function flatten(categoryTree) {
   let returnValue = [];
   actOnCategory(
-    category,
+    categoryTree,
     (key, subCategory) => {
       //subcategory function
       returnValue.push(...flatten(subCategory));
@@ -44,7 +44,7 @@ export function flatten(category) {
     () => {}, //category function
     () => {
       // leaf function
-      returnValue = category;
+      returnValue = categoryTree;
     },
   );
   return returnValue;
@@ -97,15 +97,11 @@ export function getMonthAsNr(dateString) {
 }
 
 export function convertMonthToNr(month) {
-  return +moment()
-    .month(month)
-    .format("M");
+  return +moment().month(month).format("M");
 }
 
 export function convertMonthToString(month) {
-  return moment()
-    .month(month)
-    .format("MMMM");
+  return moment().month(month).format("MMMM");
 }
 
 /**
@@ -116,30 +112,77 @@ export function getYear(dateString) {
   return dateString.substring(dateString.length - 4, dateString.length);
 }
 
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+function monthNumber(name) {
+  // replaceMonthName() folds localised names (Jänner, März, ...) onto the
+  // canonical English list, which is what the bucket keys use.
+  return MONTH_NAMES.indexOf(replaceMonthName(name));
+}
+
+function isLeapYear(year) {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+function isRealDay(year, monthIndex, day) {
+  if (day < 1) return false;
+  const max = monthIndex === 1 && isLeapYear(year) ? 29 : DAYS_IN_MONTH[monthIndex];
+  return day <= max;
+}
+
+/** Bucket key triple -> comparable tuple, or null when the keys are unusable. */
+function toDayTuple(year, month, day) {
+  const yearNumber = Number(year);
+  const monthIndex = monthNumber(month);
+  const dayNumber = Number(day);
+  if (!Number.isInteger(yearNumber) || monthIndex === -1) return null;
+  if (!Number.isInteger(dayNumber) || !isRealDay(yearNumber, monthIndex, dayNumber)) {
+    return null;
+  }
+  return { year: yearNumber, month: monthIndex, day: dayNumber };
+}
+
 /**
- * Earliest and latest day that has an entry, from the year/month/day buckets.
- *
- * KNOWN BUG (ticket 19): dates are built with the "YYYY-MM-DD" format while
- * `month` is a NAME, so moment misparses ("2015-September-7" -> 2015-07-01,
- * "2018-December-31" -> invalid) and the bounds are not the real span.
- * Callers: store.js:201 (feeds dataStartDate/dataEndDate).
+ * Earliest and latest day that has an entry, from the year/month/day bucket
+ * keys themselves. No date parsing: the keys are "YYYY" / month name / day
+ * number, so the bounds are found by comparing (year, month, day) tuples.
+ * Unparseable bucket keys (unknown month name, impossible day) are skipped.
  *
  * @param {object} data year -> month -> day -> entries
- * @returns {[Date, Date]} [earliest, latest] -- lower bound first
+ * @returns {[Date, Date]} [earliest, latest] at local midnight; extreme
+ *   sentinels (9999-12-31 / 0000-01-01) when `data` has no usable bucket
  */
 export function findEarliestLatestDate(data) {
-  let lowestDate = moment("9999-12-31", "YYYY-MM-DD").toDate();
-  let highestDate = moment("0000-01-01", "YYYY-MM-DD").toDate();
+  let earliest = null;
+  let latest = null;
+
+  const before = (a, b) =>
+    a.year - b.year || a.month - b.month || a.day - b.day;
+
   forEachDay(data, (year, month, day) => {
-    const date = moment(year + "-" + month + "-" + day, "YYYY-MM-DD").toDate();
-    if (date.getTime() < lowestDate.getTime()) {
-      lowestDate = date;
-    }
-    if (date.getTime() > highestDate.getTime()) {
-      highestDate = date;
-    }
+    const tuple = toDayTuple(year, month, day);
+    if (tuple === null) return;
+    if (earliest === null || before(tuple, earliest) < 0) earliest = tuple;
+    if (latest === null || before(tuple, latest) > 0) latest = tuple;
   });
-  return [lowestDate, highestDate];
+
+  if (earliest === null) {
+    return [new Date("9999-12-31T00:00:00"), new Date("0000-01-01T00:00:00")];
+  }
+  const toDate = (t) =>
+    new Date(
+      String(t.year).padStart(4, "0") +
+        "-" +
+        String(t.month + 1).padStart(2, "0") +
+        "-" +
+        String(t.day).padStart(2, "0") +
+        "T00:00:00"
+    );
+  return [toDate(earliest), toDate(latest)];
 }
 
 /**
@@ -214,17 +257,19 @@ export function addToCategory(returnValue, category, dateSelection, elem) {
  * @param {function} leafFunction Callback: If current category is an array then it's a leave category.
  */
 export function actOnCategory(
-  category,
+  categoryTree,
   subCategoryFunction,
   categoryFunction,
   leafFunction,
 ) {
-  if (Array.isArray(category)) {
+  if (Array.isArray(categoryTree)) {
     if (leafFunction) leafFunction();
-  } else if (typeof category === "object") {
-    Object.keys(category).forEach((catKey) => {
-      if (subCategoryFunction) subCategoryFunction(catKey, category[catKey]);
-    });
+  } else if (typeof categoryTree === "object") {
+    if (subCategoryFunction) {
+      Object.keys(categoryTree).forEach((catKey) => {
+        subCategoryFunction(catKey, categoryTree[catKey]);
+      });
+    }
     if (categoryFunction) categoryFunction();
   }
 }
@@ -373,7 +418,7 @@ export function getCategoryPath(path, findValue, categories) {
   if (Array.isArray(categories) && categories.includes(findValue)) {
     return path;
   } else if (typeof categories === "object") {
-    Object.keys(categories).forEach(function(key) {
+    Object.keys(categories).forEach(function (key) {
       const value = categories[key];
       let newValue = getCategoryPath(path + "." + key, findValue, value);
       if (newValue) returnValue = newValue;
@@ -548,7 +593,7 @@ export function isEqualEntry(entry, compareEntry) {
 
 const converterFunctions = [
   undefined, // v0
-  function(oldData) {
+  function (oldData) {
     // v1 -> v2
     let returnValue = {};
 
@@ -636,7 +681,7 @@ function normalizeStoreShape(input) {
         throw new Error(
           `This file was written by a newer version (${input.version}); ` +
             `this build reads up to v${dataVersionNumber}. ` +
-            "Update FinanceChecker before importing it."
+            "Update FinanceChecker before importing it.",
         );
       }
       return input;
@@ -646,7 +691,7 @@ function normalizeStoreShape(input) {
     default:
       throw new Error(
         "Unrecognized data file. Expected a FinanceChecker store " +
-          '({version, categories, data}) or a legacy export; found: ' +
+          "({version, categories, data}) or a legacy export; found: " +
           keysSample(input) +
           ". " +
           (isPlainObject(input) && isYearMap(input)
@@ -654,7 +699,7 @@ function normalizeStoreShape(input) {
               "Only files written by FinanceChecker carry one, so re-export it " +
               "from the app (or add a version) before importing."
             : "A store file must state its version; only the pre-versioning " +
-              "(v0/v1) envelope may omit it.")
+              "(v0/v1) envelope may omit it."),
       );
   }
 }
@@ -702,9 +747,10 @@ export function updateElem(data, oldValue, newValue) {
  * @returns {boolean} true when an entry was removed, false when nothing matched
  */
 export function deleteElem(data, oldValue) {
-  const dateList = data[oldValue.year] && data[oldValue.year][oldValue.month]
-    ? data[oldValue.year][oldValue.month][oldValue.day]
-    : undefined;
+  const dateList =
+    data[oldValue.year] && data[oldValue.year][oldValue.month]
+      ? data[oldValue.year][oldValue.month][oldValue.day]
+      : undefined;
   if (!dateList) return false;
   const index = dateList.indexOf(oldValue);
   if (index === -1) return false;
