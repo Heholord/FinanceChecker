@@ -4,10 +4,10 @@
     class="flip-card visual-content"
     @mouseenter="hoverFlipCard()"
     @mouseleave="hoverFlipCard()"
-    :class="{flip:flip, preview:flipPreview}"
+    :class="{ flip: flip, preview: flipPreview }"
   >
     <div class="flip-card-front">
-      <div class="front-container" :class="{paddingtop: buttonFlip}">
+      <div class="front-container" :class="{ paddingtop: buttonFlip }">
         <div
           class="flip-button"
           @mouseenter="toggleFlipPreview()"
@@ -22,7 +22,7 @@
       </div>
     </div>
     <div class="flip-card-back">
-      <div class="back-container" :class="{paddingtop: buttonFlip}">
+      <div class="back-container" :class="{ paddingtop: buttonFlip }">
         <div
           class="flip-button"
           @mouseenter="toggleFlipPreview()"
@@ -39,20 +39,19 @@
   </div>
 </template>
 
-
 <script>
 export default {
   name: "FlipCard",
   props: {
     buttonFlip: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   data() {
     return {
       flip: false,
-      flipPreview: false
+      flipPreview: false,
     };
   },
   methods: {
@@ -66,11 +65,10 @@ export default {
     },
     flipCard() {
       this.flip = !this.flip;
-    }
-  }
+    },
+  },
 };
 </script>
-
 
 <style lang="scss" scoped>
 @import "@/variables.scss";

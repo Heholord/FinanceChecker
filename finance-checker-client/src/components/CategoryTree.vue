@@ -1,11 +1,24 @@
 <template>
   <div class="categories">
-    <el-input v-if="filterMode" placeholder="Filter keyword" v-model="filterText"></el-input>
+    <el-input
+      v-if="filterMode"
+      placeholder="Filter keyword"
+      v-model="filterText"
+    ></el-input>
     <el-button @click="click('')">
       <i class="el-icon-menu"></i> Reset selection
     </el-button>
-    <el-menu class="treeMenu" @close="click" @open="click" :default-openeds="categories">
-      <el-submenu v-for="category in categories" :key="category" :index="category">
+    <el-menu
+      class="treeMenu"
+      @close="click"
+      @open="click"
+      :default-openeds="categories"
+    >
+      <el-submenu
+        v-for="category in categories"
+        :key="category"
+        :index="category"
+      >
         <template v-if="category === 'in'" slot="title">
           <span class="mdi mdi-account-arrow-left" />Incomming
         </template>
@@ -15,7 +28,7 @@
         <template v-else-if="category === 'save'" slot="title">
           <span class="mdi mdi-bank-transfer" />Save
         </template>
-        <template v-else slot="title">{{category}}</template>
+        <template v-else slot="title">{{ category }}</template>
         <el-tree
           v-if="!$isEmpty(activeCategories)"
           :default-expanded-keys="mutableActiveCategories"
@@ -43,7 +56,6 @@
   </div>
 </template>
 
-
 <script>
 import { mapGetters } from "vuex";
 import { renderCategory } from "@/plugin/utils";
@@ -54,27 +66,27 @@ export default {
     categories: Array,
     filterMode: {
       type: Boolean,
-      default: true
+      default: true,
     },
     expandAll: {
       type: Boolean,
-      default: false
+      default: false,
     },
     activeCategories: {
       type: Array,
       default: () => {
         return [];
-      }
-    }
+      },
+    },
   },
   data() {
     return {
       defaultProps: {
         children: "children",
-        label: "label"
+        label: "label",
       },
       mutableActiveCategories: this.activeCategories,
-      filterText: ""
+      filterText: "",
     };
   },
   computed: {
@@ -84,7 +96,7 @@ export default {
         return this.mutableActiveCategories[0];
       }
       return undefined;
-    }
+    },
   },
   methods: {
     filterNode(value, data) {
@@ -104,16 +116,16 @@ export default {
     },
     getCategoryTree(startingpoint) {
       return renderCategory(startingpoint, this.storeCategories[startingpoint]);
-    }
+    },
   },
   watch: {
     filterText(val) {
-      this.categories.forEach(category => {
+      this.categories.forEach((category) => {
         let tree = this.$refs[category + "_tree"];
         tree.filter(val);
       });
-    }
-  }
+    },
+  },
 };
 </script>
 

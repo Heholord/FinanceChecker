@@ -14,9 +14,9 @@ const parsers = import.meta.glob(["./parser/*.js", "!./parser/*.test.js"], {
 const CategoryPlugin = {
   install(Vue, { router }) {
     Vue.mixin({
-      created: function() {
+      created: function () {
         // some logic ...
-      }
+      },
     });
 
     Vue.prototype.$parseContent = (content, bank) => {
@@ -27,7 +27,7 @@ const CategoryPlugin = {
       return bankParser.parse(content);
     };
 
-    Vue.prototype.$readableCategoryPath = path => {
+    Vue.prototype.$readableCategoryPath = (path) => {
       return path.split(".").join(" > ");
     };
 
@@ -41,19 +41,19 @@ const CategoryPlugin = {
       let chartData = {
         general: {
           datasets: [],
-          labels: []
+          labels: [],
         },
         historical: {
-          datasets: []
-        }
+          datasets: [],
+        },
       };
 
       // make list out of map
-      let listData = Object.keys(data.data).map(key => {
+      let listData = Object.keys(data.data).map((key) => {
         return {
           category: key,
           sum: data.data[key].sum,
-          values: data.data[key].values
+          values: data.data[key].values,
         };
       });
 
@@ -63,23 +63,23 @@ const CategoryPlugin = {
 
       let backgrounds = [];
       if (listData.length > 9) {
-        backgrounds = palette("tol-dv", listData.length).map(hex => {
+        backgrounds = palette("tol-dv", listData.length).map((hex) => {
           return "#" + hex;
         });
       } else {
-        backgrounds = palette("cb-Blues", listData.length).map(hex => {
+        backgrounds = palette("cb-Blues", listData.length).map((hex) => {
           return "#" + hex;
         });
       }
 
       //general
       chartData.general.datasets.push({
-        data: listData.map(el => {
+        data: listData.map((el) => {
           return Math.abs(el.sum);
         }),
-        backgroundColor: backgrounds
+        backgroundColor: backgrounds,
       });
-      chartData.general.labels = listData.map(el => {
+      chartData.general.labels = listData.map((el) => {
         return el.category;
       });
 
@@ -88,11 +88,13 @@ const CategoryPlugin = {
       for (let index in listData) {
         chartData.historical.datasets.push({
           label: listData[index].category,
-          data: data.sorting.map(key => {
+          data: data.sorting.map((key) => {
             return Math.abs(listData[index].values[key]);
           }),
           borderColor: backgrounds[index],
-          backgroundColor: transparent ? "rgba(0, 0, 0, 0)" : backgrounds[index]
+          backgroundColor: transparent
+            ? "rgba(0, 0, 0, 0)"
+            : backgrounds[index],
         });
       }
       chartData.historical.labels = data.sorting;
@@ -100,7 +102,7 @@ const CategoryPlugin = {
       return chartData;
     };
 
-    Vue.prototype.$createTableData = data => {
+    Vue.prototype.$createTableData = (data) => {
       let tableData = [];
 
       let keys = Object.keys(data.data);
@@ -109,7 +111,7 @@ const CategoryPlugin = {
           ? -1
           : 1;
       });
-      keys.forEach(key => {
+      keys.forEach((key) => {
         tableData.push({
           category: key,
           sum: Math.abs(Math.round(data.data[key].sum * 100) / 100) + " €",
@@ -117,31 +119,31 @@ const CategoryPlugin = {
           avg:
             Math.abs(
               Math.round(
-                (data.data[key].sum * 100) / data.data[key].entries.length
-              ) / 100
+                (data.data[key].sum * 100) / data.data[key].entries.length,
+              ) / 100,
             ) + " €",
           std:
             getStandardDeviation(
-              data.data[key].entries.map(elem => {
+              data.data[key].entries.map((elem) => {
                 return Math.abs(+elem.amount);
               }),
-              2
-            ) + " €"
+              2,
+            ) + " €",
         });
       });
 
       return tableData;
     };
 
-    Vue.prototype.$std = array => {
+    Vue.prototype.$std = (array) => {
       return getStandardDeviation(array, 2);
     };
 
-    Vue.prototype.$isEmpty = obj => {
+    Vue.prototype.$isEmpty = (obj) => {
       return isEmpty(obj);
     };
 
-    Vue.prototype.$scrollMeTo = refName => {
+    Vue.prototype.$scrollMeTo = (refName) => {
       var element = Vue.$refs[refName];
       var top = element.offsetTop;
 
@@ -152,10 +154,10 @@ const CategoryPlugin = {
       return Vue.$store.getters.hasData;
     };
 
-    Vue.prototype.$routeTo = route => {
+    Vue.prototype.$routeTo = (route) => {
       router.push(route);
     };
-  }
+  },
 };
 
 export default CategoryPlugin;

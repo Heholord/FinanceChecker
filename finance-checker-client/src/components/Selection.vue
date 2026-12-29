@@ -7,15 +7,14 @@
         @click="select(selection.key)"
         @mouseover="over"
         @mouseleave="leave"
-        :class="{active: isSelected(selection.key)}"
+        :class="{ active: isSelected(selection.key) }"
       >
         <i v-if="selection.icon" :class="selection.icon"></i>
-        {{selection.text}}
+        {{ selection.text }}
       </li>
     </ul>
   </div>
 </template>
-
 
 <script>
 export default {
@@ -23,17 +22,17 @@ export default {
   props: {
     selections: {
       type: Array,
-      required: true
+      required: true,
     },
     default: {
       type: String,
-      required: false
-    }
+      required: false,
+    },
   },
   data() {
     return {
       selected: this.default,
-      isOver: false
+      isOver: false,
     };
   },
   methods: {
@@ -52,11 +51,10 @@ export default {
     select(key) {
       this.selected = key;
       this.$emit("selected", key);
-    }
-  }
+    },
+  },
 };
 </script>
-
 
 <style lang="scss" scoped>
 @import "@/variables.scss";
@@ -84,8 +82,11 @@ export default {
       color: $neutral7;
       padding: $space1 $space2;
       border-radius: 20px;
-      transition: width 0.1s ease-out, height 0.1s ease-out,
-        background-color 0.1s ease-out, box-shadow 0.1s ease-out;
+      transition:
+        width 0.1s ease-out,
+        height 0.1s ease-out,
+        background-color 0.1s ease-out,
+        box-shadow 0.1s ease-out;
 
       > i {
         color: $neutral4;

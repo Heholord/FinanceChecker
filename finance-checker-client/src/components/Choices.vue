@@ -59,7 +59,7 @@ export default {
       return undefined;
     },
   },
-}
+};
 </script>
 
 <style lang="scss">

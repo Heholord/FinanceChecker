@@ -22,7 +22,11 @@
         <choices :choices="choices" big @select="execute"></choices>
       </div>
     </div>
-    <v-tour name="myTour" :steps="tourSteps" :callbacks="tourCallbacks"></v-tour>
+    <v-tour
+      name="myTour"
+      :steps="tourSteps"
+      :callbacks="tourCallbacks"
+    ></v-tour>
   </div>
 </template>
 
@@ -42,29 +46,29 @@ export default {
           text: "Upload transaction data",
           subtext: "and start the journey",
           image: "avatars/manage.svg",
-          route: "/manage"
+          route: "/manage",
         },
         {
           text: "Launch the demo",
           subtext: "and get to know the environment",
           image: "avatars/test.svg",
           dummy: true,
-          route: "/visualize"
-        }
+          route: "/visualize",
+        },
       ],
       choices: [
         {
           text: "Upload data from the bank",
           subtext: "and proceede the journey",
           image: "avatars/manage.svg",
-          route: "/manage"
+          route: "/manage",
         },
         {
           text: "View what you have",
           subtext: "and enjoy your growth",
           image: "avatars/data.svg",
-          route: "/visualize"
-        }
+          route: "/visualize",
+        },
       ],
       tourIsActive: false,
       tourCallbacks: {
@@ -74,8 +78,8 @@ export default {
         onStop: () => {
           this.tourIsActive = false;
           this.$store.commit("setToured");
-        }
-      }
+        },
+      },
     };
   },
   computed: {
@@ -86,8 +90,8 @@ export default {
         content:
           "<p class='article'>Have you been here before? Then upload your data and continue your analyzes. It is also the place <strong> to get started.<strong></p>",
         params: {
-          placement: "right"
-        }
+          placement: "right",
+        },
       });
 
       let secondText =
@@ -101,8 +105,8 @@ export default {
         target: ".box + .box",
         content: "<p class='article'>" + secondText + "</p>",
         params: {
-          placement: "left"
-        }
+          placement: "left",
+        },
       });
 
       if (this.$store.getters.isfirstTimeTour) {
@@ -111,13 +115,13 @@ export default {
           content:
             "<p class='article'><strong>One last thing ...</strong> <br> I will always be up here, on every page. So just hit me up and I'll explain you what comes next. <br> Go on now ... you are ready.</p>",
           params: {
-            placement: "left"
-          }
+            placement: "left",
+          },
         });
       }
 
       return steps;
-    }
+    },
   },
   methods: {
     execute(choice) {
@@ -135,13 +139,13 @@ export default {
     },
     showTour() {
       this.$tours["myTour"].start();
-    }
+    },
   },
-  mounted: function() {
+  mounted: function () {
     if (this.$store.getters.isfirstTimeTour) {
       this.showTour();
     }
-  }
+  },
 };
 </script>
 
@@ -167,8 +171,13 @@ export default {
     border-radius: 50%;
     padding: $space2;
     margin: $space1;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
-    transition: color 0.2s ease, background-color 0.2s ease, transform 0.3s ease;
+    box-shadow:
+      0 1px 3px rgba(0, 0, 0, 0.12),
+      0 1px 2px rgba(0, 0, 0, 0.24);
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease,
+      transform 0.3s ease;
     &:hover,
     &.active {
       color: $neutral5;
@@ -179,7 +188,8 @@ export default {
       box-shadow: none;
       &:after {
         transform: scale(1);
-        box-shadow: 10px 0 20px rgba(0, 0, 0, 0.19),
+        box-shadow:
+          10px 0 20px rgba(0, 0, 0, 0.19),
           6px 0 6px rgba(0, 0, 0, 0.23);
       }
     }

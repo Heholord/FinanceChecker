@@ -113,8 +113,18 @@ export function getYear(dateString) {
 }
 
 const MONTH_NAMES = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
@@ -130,7 +140,8 @@ function isLeapYear(year) {
 
 function isRealDay(year, monthIndex, day) {
   if (day < 1) return false;
-  const max = monthIndex === 1 && isLeapYear(year) ? 29 : DAYS_IN_MONTH[monthIndex];
+  const max =
+    monthIndex === 1 && isLeapYear(year) ? 29 : DAYS_IN_MONTH[monthIndex];
   return day <= max;
 }
 
@@ -140,7 +151,10 @@ function toDayTuple(year, month, day) {
   const monthIndex = monthNumber(month);
   const dayNumber = Number(day);
   if (!Number.isInteger(yearNumber) || monthIndex === -1) return null;
-  if (!Number.isInteger(dayNumber) || !isRealDay(yearNumber, monthIndex, dayNumber)) {
+  if (
+    !Number.isInteger(dayNumber) ||
+    !isRealDay(yearNumber, monthIndex, dayNumber)
+  ) {
     return null;
   }
   return { year: yearNumber, month: monthIndex, day: dayNumber };
@@ -180,7 +194,7 @@ export function findEarliestLatestDate(data) {
         String(t.month + 1).padStart(2, "0") +
         "-" +
         String(t.day).padStart(2, "0") +
-        "T00:00:00"
+        "T00:00:00",
     );
   return [toDate(earliest), toDate(latest)];
 }

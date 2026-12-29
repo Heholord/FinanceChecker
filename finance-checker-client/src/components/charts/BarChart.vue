@@ -5,17 +5,17 @@ export default {
   extends: Bar,
   mixins: [mixins.reactiveProp],
   props: {
-    chartData: Object
+    chartData: Object,
   },
-  mounted: function() {
+  mounted: function () {
     this.renderChart(this.chartData, this.options);
   },
   computed: {
     options() {
       return {
-        responsive: true
+        responsive: true,
       };
-    }
-  }
+    },
+  },
 };
 </script>

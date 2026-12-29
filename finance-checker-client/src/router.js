@@ -14,15 +14,15 @@ export default new VueRouter({
   routes: [
     {
       path: "/",
-      component: RootView
+      component: RootView,
     },
     {
       path: "/design",
-      component: DesignSystems
+      component: DesignSystems,
     },
     {
       path: "/visualize",
-      component: DataVisualizer
+      component: DataVisualizer,
     },
     {
       path: "/manage",
@@ -30,8 +30,8 @@ export default new VueRouter({
       children: [
         { path: "/manage/upload/quick", component: ExistingDataUpload },
         { path: "/manage/upload/setup", component: NewDataUpload },
-        { path: "/manage/demomaker", component: DemoMaker }
-      ]
-    }
-  ]
+        { path: "/manage/demomaker", component: DemoMaker },
+      ],
+    },
+  ],
 });

@@ -7,24 +7,24 @@ export default {
   props: {
     chartData: Object,
     responsive: {
-      default: true
+      default: true,
     },
     options: {
       type: Object,
-      default: function() {
+      default: function () {
         return {
           responsive: true,
           maintainAspectRatio: false,
           cutoutPercentage: 60,
           circumference: Math.PI,
-          rotation: (Math.PI * 3) / 3
+          rotation: (Math.PI * 3) / 3,
         };
-      }
-    }
+      },
+    },
   },
   mixins: [reactiveProp],
-  mounted: function() {
+  mounted: function () {
     this.renderChart(this.chartData, this.options);
-  }
+  },
 };
 </script>

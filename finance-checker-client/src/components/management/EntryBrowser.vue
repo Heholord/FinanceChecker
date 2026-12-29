@@ -1,7 +1,10 @@
 <template>
   <div class="entrybrowser">
     <el-dialog v-if="hasEdit" :visible.sync="hasEdit" width="50%" center>
-      <edit-entry :entry="entryMarkedForEdit" @update="updateEntity"></edit-entry>
+      <edit-entry
+        :entry="entryMarkedForEdit"
+        @update="updateEntity"
+      ></edit-entry>
     </el-dialog>
     <el-collapse class="collapse" accordion @change="setOpen">
       <el-collapse-item
@@ -20,13 +23,23 @@
             :name="monthKey"
           >
             <el-table
-              v-if="openMonth === yearKey+monthKey"
+              v-if="openMonth === yearKey + monthKey"
               class="table"
               :span-method="objectSpanMethod"
               :data="join(getEntries[yearKey][monthKey])"
             >
-              <el-table-column prop="day" label="Day" width="50" header-align="center"></el-table-column>
-              <el-table-column prop="info" label="Info" width="330" header-align="center"></el-table-column>
+              <el-table-column
+                prop="day"
+                label="Day"
+                width="50"
+                header-align="center"
+              ></el-table-column>
+              <el-table-column
+                prop="info"
+                label="Info"
+                width="330"
+                header-align="center"
+              ></el-table-column>
               <el-table-column
                 prop="category"
                 label="Special Category"
@@ -34,10 +47,9 @@
                 header-align="center"
               >
                 <template slot-scope="scope">
-                  <el-tag
-                    v-if="scope.row.category"
-                    type="info"
-                  >{{$readableCategoryPath(scope.row.category)}}</el-tag>
+                  <el-tag v-if="scope.row.category" type="info">{{
+                    $readableCategoryPath(scope.row.category)
+                  }}</el-tag>
                 </template>
               </el-table-column>
               <el-table-column
@@ -55,8 +67,15 @@
                 header-align="center"
               >
                 <template slot-scope="scope">
-                  <el-button size="mini" @click="entryMarkedForEdit = scope.row">Edit</el-button>
-                  <el-button size="mini" type="danger" @click="handleDelete(scope.row)">Delete</el-button>
+                  <el-button size="mini" @click="entryMarkedForEdit = scope.row"
+                    >Edit</el-button
+                  >
+                  <el-button
+                    size="mini"
+                    type="danger"
+                    @click="handleDelete(scope.row)"
+                    >Delete</el-button
+                  >
                 </template>
               </el-table-column>
             </el-table>
@@ -67,14 +86,13 @@
   </div>
 </template>
 
-
 <script>
 import {
   join,
   clone,
   isEqualEntry,
   updateElem,
-  deleteElem
+  deleteElem,
 } from "@/plugin/utils";
 import { mapGetters } from "vuex";
 import EditEntry from "./EditEntry";
@@ -87,28 +105,28 @@ export default {
       default: () => {
         return {};
       },
-      type: Object
+      type: Object,
     },
     edit: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   data() {
     return {
       entryMarkedForEdit: false,
       openMonth: "",
-      fromStore: false
+      fromStore: false,
     };
   },
   computed: {
     hasEdit: {
-      get: function() {
+      get: function () {
         return this.entryMarkedForEdit ? true : false;
       },
-      set: function(newValue) {
+      set: function (newValue) {
         this.entryMarkedForEdit = newValue;
-      }
+      },
     },
     getEntries() {
       if (!this.fromStore) {
@@ -117,7 +135,7 @@ export default {
         return this.storeEntries;
       }
     },
-    ...mapGetters({ storeEntries: "data" })
+    ...mapGetters({ storeEntries: "data" }),
   },
   methods: {
     setOpen(year) {
@@ -131,7 +149,7 @@ export default {
     handleDelete(row) {
       if (this.fromStore) {
         this.$store.commit("updateEntriy", {
-          oldEntry: row
+          oldEntry: row,
         });
       } else {
         deleteElem(this.entries, row);
@@ -143,12 +161,12 @@ export default {
         if (dayEntry) {
           return {
             rowspan: dayEntry.length,
-            colspan: 1
+            colspan: 1,
           };
         } else {
           return {
             rowspan: 0,
-            colspan: 0
+            colspan: 0,
           };
         }
       }
@@ -167,7 +185,7 @@ export default {
       if (this.fromStore) {
         this.$store.commit("updateEntriy", {
           oldEntry: this.entryMarkedForEdit,
-          newEntry: clone(updatedEntity)
+          newEntry: clone(updatedEntity),
           // clone because when object is changed again we don't want to autoupdate on change
           //(because withoud clone it would be linked to the store now), but on clicking on update again
         });
@@ -175,11 +193,11 @@ export default {
         updateElem(this.entries, this.entryMarkedForEdit, updatedEntity);
       }
       this.entryMarkedForEdit = false;
-    }
+    },
   },
   mounted() {
     if (this.$isEmpty(this.entries)) this.fromStore = true;
-  }
+  },
 };
 </script>
 

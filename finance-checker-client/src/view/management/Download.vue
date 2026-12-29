@@ -1,6 +1,10 @@
 <template>
   <div class="downloader">
-    <file-downloader :filename="'data.json'" :filecontent="content" :text="'Download your data'"></file-downloader>
+    <file-downloader
+      :filename="'data.json'"
+      :filecontent="content"
+      :text="'Download your data'"
+    ></file-downloader>
   </div>
 </template>
 
@@ -16,9 +20,9 @@ export default {
     ...mapGetters({ entries: "data", categories: "categories" }),
     content() {
       return download(this.categories, this.entries);
-    }
+    },
   },
-  methods: {}
+  methods: {},
 };
 </script>
 

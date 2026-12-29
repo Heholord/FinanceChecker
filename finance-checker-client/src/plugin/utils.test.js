@@ -52,7 +52,7 @@ describe("category tree", () => {
       tree,
       (key) => seen.push("branch:" + key),
       () => seen.push("category"),
-      () => seen.push("leaf")
+      () => seen.push("leaf"),
     );
     expect(seen.filter((s) => s.startsWith("branch:")).sort()).toEqual([
       "branch:food",

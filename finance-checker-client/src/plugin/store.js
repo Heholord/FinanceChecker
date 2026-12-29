@@ -19,7 +19,7 @@ import {
   isValidCat,
   updateElem,
   deleteElem,
-  insertElem
+  insertElem,
 } from "./utils";
 
 Vue.use(Vuex);
@@ -32,21 +32,21 @@ const store = new Vuex.Store({
     data: {},
     dataStartDate: "1900-01-01",
     dataEndDate: "9999-12-31",
-    firstTimeTour: true
+    firstTimeTour: true,
   },
   strict: debug,
   getters: {
-    isfirstTimeTour: state => state.firstTimeTour,
-    categories: state => state.categories,
-    data: state => state.data,
-    hasData: state => !isEmpty(state.data),
-    disabledDates: state => date => {
+    isfirstTimeTour: (state) => state.firstTimeTour,
+    categories: (state) => state.categories,
+    data: (state) => state.data,
+    hasData: (state) => !isEmpty(state.data),
+    disabledDates: (state) => (date) => {
       return (
         date.getTime() < moment(state.dataStartDate) ||
         date.getTime() > moment(state.dataEndDate)
       );
     },
-    findCategory: state => path => {
+    findCategory: (state) => (path) => {
       let parts = [];
       if (strStartsWith(path, ["in", "out", "save"])) {
         parts = path.split(".");
@@ -85,7 +85,7 @@ const store = new Vuex.Store({
           //leaf function
           categoryList["all"] = category;
           returnValue.all = { value: 0, values: {}, entries: [] }; //cummulative values, historical values, entities with info
-        }
+        },
       );
 
       const data = getDataByDate(state.data, date);
@@ -93,12 +93,12 @@ const store = new Vuex.Store({
       forEachElem(data, (year, month, day, elem) => {
         let workElem = clone(elem);
         workElem.date = moment(year + month + day, "YYYYMMMMD").format(
-          "YYYY-MM-DD"
+          "YYYY-MM-DD",
         );
         const cat = getCorrespondingCategory(
           workElem,
           categoryPath,
-          categoryList
+          categoryList,
         );
         if (cat) {
           returnValue = addToCategory(returnValue, cat, date, workElem);
@@ -109,14 +109,14 @@ const store = new Vuex.Store({
         returnValue,
         date,
         state.dataStartDate,
-        state.dataEndDate
+        state.dataEndDate,
       );
 
       return returnValue;
     },
-    dateList: state => date => {
+    dateList: (state) => (date) => {
       return getDateList(date, state.dataStartDate, state.dataEndDate);
-    }
+    },
   },
   mutations: {
     setToured(state) {
@@ -191,7 +191,7 @@ const store = new Vuex.Store({
           categories = categories[part];
         }
       }
-    }
+    },
   },
   actions: {
     setData({ commit }, data) {
@@ -224,11 +224,11 @@ const store = new Vuex.Store({
         }
       });
       commit("setCategories", categories);
-      return new Promise(resolve => {
+      return new Promise((resolve) => {
         resolve();
       });
-    }
-  }
+    },
+  },
 });
 
 /**

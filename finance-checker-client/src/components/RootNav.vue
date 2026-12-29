@@ -11,7 +11,11 @@
           <img v-lazy="imgDataS" />
           <span>Visualization</span>
         </li>
-        <li class="br-soft" :class="{ active: isActive('/manage') }" @click="$routeTo('/manage')">
+        <li
+          class="br-soft"
+          :class="{ active: isActive('/manage') }"
+          @click="$routeTo('/manage')"
+        >
           <img v-lazy="imgManageS" />
           <span>Management</span>
         </li>
@@ -27,7 +31,7 @@ import { asset } from "@/assets/assets";
 
 export default {
   props: {
-    img: String
+    img: String,
   },
   data() {
     return { imgDataS: dataS, imgManageS: manageS };
@@ -35,20 +39,24 @@ export default {
   methods: {
     isActive(path) {
       return this.$route.path.startsWith(path);
-    }
+    },
   },
   computed: {
     getImage() {
       return asset(this.img);
-    }
-  }
+    },
+  },
 };
 </script>
 
 <style lang="scss" scoped>
 $time: 0.1s ease-out;
 
-$toptrans: top $time, margin $time, height $time, width $time,
+$toptrans:
+  top $time,
+  margin $time,
+  height $time,
+  width $time,
   opacity 0.2s ease-out;
 
 $square_size: $size1 + $size4;

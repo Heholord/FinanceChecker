@@ -7,16 +7,16 @@ export default {
   props: {
     chartData: Object,
     stacked: {
-      default: true
-    }
+      default: true,
+    },
   },
-  mounted: function() {
+  mounted: function () {
     this.renderChart(this.chartData, this.options);
   },
   watch: {
     stacked() {
       this.renderChart(this.chartData, this.options);
-    }
+    },
   },
   computed: {
     options() {
@@ -25,12 +25,12 @@ export default {
         scales: {
           yAxes: [
             {
-              stacked: this.stacked
-            }
-          ]
-        }
+              stacked: this.stacked,
+            },
+          ],
+        },
       };
-    }
-  }
+    },
+  },
 };
 </script>

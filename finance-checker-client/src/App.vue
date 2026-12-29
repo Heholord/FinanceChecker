@@ -15,10 +15,10 @@
       <div class="center-content">
         <img src="@/assets/GitHub-Mark-Light-64px.png" class="image" />
         <p>
-          <a
-            class="article"
-            href="https://github.com/Heholord/FinanceChecker"
-          >This project is open source on GitHub. Check it out and contribute if you please</a>
+          <a class="article" href="https://github.com/Heholord/FinanceChecker"
+            >This project is open source on GitHub. Check it out and contribute
+            if you please</a
+          >
         </p>
       </div>
     </div>
@@ -31,7 +31,7 @@ export default {
   data() {
     return {};
   },
-  methods: {}
+  methods: {},
 };
 </script>
 
@@ -56,7 +56,9 @@ export default {
       a {
         color: $primary1;
         text-decoration: none;
-        transition: font-size 0.3s ease, text-shadow 0.3s ease;
+        transition:
+          font-size 0.3s ease,
+          text-shadow 0.3s ease;
         line-height: 2;
         &:hover {
           text-shadow: 0px 0px 3px rgba(255, 255, 255, 0.8);

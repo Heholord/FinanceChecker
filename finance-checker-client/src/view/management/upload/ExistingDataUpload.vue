@@ -20,10 +20,10 @@
 </template>
 
 <script>
-import FileUploader from "@/components/management/FileUploader"
-import Choices from "@/components/Choices"
-import { mapGetters } from "vuex"
-import { convert } from "@/plugin/utils.js"
+import FileUploader from "@/components/management/FileUploader";
+import Choices from "@/components/Choices";
+import { mapGetters } from "vuex";
+import { convert } from "@/plugin/utils.js";
 
 export default {
   name: "ExistingDataUpload",
@@ -50,7 +50,7 @@ export default {
           info: true,
         },
       ],
-    }
+    };
   },
   computed: {
     ...mapGetters({ entries: "data", categories: "categories" }),
@@ -58,34 +58,34 @@ export default {
   methods: {
     setMergeEntries(file) {
       this.setFile(file, (content) => {
-        let mergeEntries = JSON.parse(content)
+        let mergeEntries = JSON.parse(content);
         this.updateStore(mergeEntries, () => {
-          this.$router.push("/visualize")
-        })
-      })
+          this.$router.push("/visualize");
+        });
+      });
     },
     updateStore(data, doneAction) {
-      data = convert(data)
+      data = convert(data);
       this.$store.dispatch("setData", data).then(() => {
-        if (doneAction) doneAction()
-      })
+        if (doneAction) doneAction();
+      });
     },
     setFile(file, contentCall) {
-      this.loading = true
-      const reader = new FileReader()
+      this.loading = true;
+      const reader = new FileReader();
       reader.onload = (event) => {
-        const content = event.target.result
-        contentCall(content)
-        this.loading = false
-      }
-      reader.readAsText(file)
+        const content = event.target.result;
+        contentCall(content);
+        this.loading = false;
+      };
+      reader.readAsText(file);
     },
     execute(choice) {
-      if (choice.delete) this.updateStore({ data: {}, categories: {} })
-      if (choice.route) this.$routeTo(choice.route)
+      if (choice.delete) this.updateStore({ data: {}, categories: {} });
+      if (choice.route) this.$routeTo(choice.route);
     },
   },
-}
+};
 </script>
 
 <style lang="scss" scoped>

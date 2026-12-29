@@ -9,7 +9,11 @@
       v-if="$isEmpty(oldData)"
     />
     <div v-if="!$isEmpty(oldData)">
-      <file-downloader :filename="'data.json'" :filecontent="newData" :text="'Download your data'"></file-downloader>
+      <file-downloader
+        :filename="'data.json'"
+        :filecontent="newData"
+        :text="'Download your data'"
+      ></file-downloader>
     </div>
   </div>
 </template>
@@ -25,43 +29,43 @@ export default {
   data() {
     return {
       loading: false,
-      oldData: {}
+      oldData: {},
     };
   },
   computed: {
     newData() {
       let returnValue = {};
 
-      Object.keys(this.oldData.data).forEach(yearMonth => {
+      Object.keys(this.oldData.data).forEach((yearMonth) => {
         const year = getYear(yearMonth);
         const month = getMonthAsString(yearMonth);
         if (!returnValue[year]) returnValue[year] = {};
         if (!returnValue[year][month]) returnValue[year][month] = {};
 
-        Object.keys(this.oldData.data[yearMonth]).forEach(day => {
+        Object.keys(this.oldData.data[yearMonth]).forEach((day) => {
           returnValue[year][month][day] = this.oldData.data[yearMonth][day];
         });
       });
       return download(this.oldData.categories, returnValue);
-    }
+    },
   },
   methods: {
     setOld(file) {
-      this.setFile(file, content => {
+      this.setFile(file, (content) => {
         this.oldData = JSON.parse(content);
       });
     },
     setFile(file, contentCall) {
       this.loading = true;
       const reader = new FileReader();
-      reader.onload = event => {
+      reader.onload = (event) => {
         const content = event.target.result;
         contentCall(content);
         this.loading = false;
       };
       reader.readAsText(file);
-    }
-  }
+    },
+  },
 };
 </script>
 

@@ -1,9 +1,12 @@
 <template>
   <div class="download-container">
-    <file-downloader :filename="'data.json'" :filecontent="content" :text="'Download your data'"></file-downloader>
+    <file-downloader
+      :filename="'data.json'"
+      :filecontent="content"
+      :text="'Download your data'"
+    ></file-downloader>
   </div>
 </template>
-
 
 <script>
 import FileDownloader from "@/components/management/FileDownloader";
@@ -17,11 +20,10 @@ export default {
     ...mapGetters(["data", "categories"]),
     content() {
       return download(this.categories, this.data);
-    }
-  }
+    },
+  },
 };
 </script>
-
 
 <style lang="scss">
 @import "@/variables.scss";
@@ -40,7 +42,8 @@ export default {
         background-color: $support-positive3;
         border-color: $support-positive3;
         color: $support-positive5;
-        box-shadow: inset 0px 1px 0 $support-positive2,
+        box-shadow:
+          inset 0px 1px 0 $support-positive2,
           0px 1px 2px hsla(0, 0%, 0%, 0.3);
       }
     }

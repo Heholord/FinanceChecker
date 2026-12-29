@@ -33,44 +33,44 @@ export default {
           text: "Upload your existing data",
           subtext: "That's quick and easy",
           image: "avatars/quickupload.svg",
-          route: "/manage/upload/quick"
+          route: "/manage/upload/quick",
         },
         {
           text: "Setup new analysis",
           subtext: "Everything that is great beginns with preparation",
           image: "avatars/setup.svg",
-          route: "/manage/upload/setup"
-        }
+          route: "/manage/upload/setup",
+        },
       ],
       uploadedChoices: [
         {
           text: "Add raw data",
           subtext: "Enrichen your understanding of money",
           image: "avatars/add.svg",
-          route: "/manage/upload/setup"
+          route: "/manage/upload/setup",
         },
         {
           text: "Got lost?",
           subtext: "I can you bring you to the visualisation page",
           image: "avatars/data.svg",
-          route: "/visualize"
+          route: "/visualize",
         },
         {
           text: "Clean analysis",
           subtext: "and delete existing data",
           image: "avatars/delete.svg",
-          delete: true
+          delete: true,
         },
         {
           text: "Yeah, you'r right",
           subtext: "I just wanted to make sure I did",
-          info: true
-        }
-      ]
+          info: true,
+        },
+      ],
     };
   },
   computed: {
-    ...mapGetters({ entries: "data", categories: "categories" })
+    ...mapGetters({ entries: "data", categories: "categories" }),
   },
   methods: {
     updateStore(data, doneAction) {
@@ -82,8 +82,8 @@ export default {
     execute(choice) {
       if (choice.delete) this.updateStore({ data: {}, categories: {} });
       if (choice.route) this.$routeTo(choice.route);
-    }
-  }
+    },
+  },
 };
 </script>
 

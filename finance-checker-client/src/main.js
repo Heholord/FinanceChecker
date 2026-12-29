@@ -27,5 +27,5 @@ new Vue({
   store,
   // A render function instead of `template: "<App/>"` keeps the runtime-only
   // build of Vue in the bundle (no in-browser template compiler).
-  render: h => h(App)
+  render: (h) => h(App),
 });

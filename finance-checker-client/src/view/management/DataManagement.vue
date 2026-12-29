@@ -33,10 +33,10 @@
             :selections="[
               { key: 'download', icon: 'el-icon-download', text: 'Download' },
               { key: 'edit', icon: 'el-icon-edit', text: 'Editor' },
-              { key: 'upload', icon: 'el-icon-upload', text: 'Upload' }
+              { key: 'upload', icon: 'el-icon-upload', text: 'Upload' },
             ]"
             default="upload"
-            @selected="key => (this.selected = key)"
+            @selected="(key) => (this.selected = key)"
           />
           <div class="content">
             <Download v-if="selected === 'download'" />
@@ -65,13 +65,13 @@ export default {
     Upload,
     Heading,
     Selection,
-    EntryBrowser
+    EntryBrowser,
   },
   data() {
     return {
-      selected: "upload"
+      selected: "upload",
     };
-  }
+  },
 };
 </script>
 

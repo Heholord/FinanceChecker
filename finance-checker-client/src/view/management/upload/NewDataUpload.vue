@@ -140,7 +140,7 @@ export default {
       this.setFile(file, (content) => {
         this.newEntries = this.$parseContent(
           content,
-          this.selectedBank.join(".")
+          this.selectedBank.join("."),
         );
         this.allowNextStep();
       });

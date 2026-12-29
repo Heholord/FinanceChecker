@@ -5,7 +5,10 @@
         <span class="number">1</span>
         General infos
       </legend>
-      <el-input v-model.lazy="editEntry.info" placeholder="How is the entry called?"></el-input>
+      <el-input
+        v-model.lazy="editEntry.info"
+        placeholder="How is the entry called?"
+      ></el-input>
       <label for="date">When did that happen?</label>
       <el-date-picker
         id="date"
@@ -16,7 +19,11 @@
         @change="updateDate"
       ></el-date-picker>
       <label>About how much are we talking here?</label>
-      <el-input v-model.lazy="editEntry.amount" placeholder="Quanta costa?" class="money"></el-input>
+      <el-input
+        v-model.lazy="editEntry.amount"
+        placeholder="Quanta costa?"
+        class="money"
+      ></el-input>
     </fieldset>
     <fieldset>
       <legend>
@@ -35,7 +42,6 @@
   </div>
 </template>
 
-
 <script>
 import { clone, moment } from "@/plugin/utils";
 import { mapGetters } from "vuex";
@@ -47,32 +53,32 @@ export default {
   props: {
     entry: {
       type: Object,
-      required: true
-    }
+      required: true,
+    },
   },
   data() {
     return {
       editEntry: {},
-      rootCat: "in"
+      rootCat: "in",
     };
   },
   computed: {
     selectedDate: {
-      get: function() {
+      get: function () {
         let editEntry = this.editEntry;
         return moment(
           editEntry.month + editEntry.year + editEntry.day,
-          "MMMMYYYYD"
+          "MMMMYYYYD",
         ).format("YYYY-MM-DD");
       },
-      set: function(newValue) {
+      set: function (newValue) {
         let date = moment(newValue, "YYYY-MM-DD");
         this.editEntry.year = date.format("YYYY");
         this.editEntry.month = date.format("MMMM");
         this.editEntry.day = date.format("D");
-      }
+      },
     },
-    ...mapGetters({ categories: "categories" })
+    ...mapGetters({ categories: "categories" }),
   },
   methods: {
     selectCategory(categoryPath) {
@@ -87,12 +93,12 @@ export default {
     },
     updateEntity() {
       this.$emit("update", this.editEntry);
-    }
+    },
   },
   beforeMount() {
     this.editEntry = clone(this.entry);
     this.rootCat = this.editEntry.amount > 0 ? "in" : "out";
-  }
+  },
 };
 </script>
 

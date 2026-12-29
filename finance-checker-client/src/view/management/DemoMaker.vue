@@ -9,7 +9,11 @@
       v-if="$isEmpty(oldData)"
     />
     <div v-if="!$isEmpty(oldData)">
-      <file-downloader :filename="'data.json'" :filecontent="newData" :text="'Download your data'"></file-downloader>
+      <file-downloader
+        :filename="'data.json'"
+        :filecontent="newData"
+        :text="'Download your data'"
+      ></file-downloader>
     </div>
   </div>
 </template>
@@ -22,7 +26,7 @@ import {
   forEachElem,
   clone,
   flatten,
-  prepareDataOnDate
+  prepareDataOnDate,
 } from "../../plugin/utils";
 
 export default {
@@ -31,7 +35,7 @@ export default {
   data() {
     return {
       loading: false,
-      oldData: {}
+      oldData: {},
     };
   },
   computed: {
@@ -59,25 +63,25 @@ export default {
       });
 
       return download(this.oldData.categories, returnValue);
-    }
+    },
   },
   methods: {
     setOld(file) {
-      this.setFile(file, content => {
+      this.setFile(file, (content) => {
         this.oldData = JSON.parse(content);
       });
     },
     setFile(file, contentCall) {
       this.loading = true;
       const reader = new FileReader();
-      reader.onload = event => {
+      reader.onload = (event) => {
         const content = event.target.result;
         contentCall(content);
         this.loading = false;
       };
       reader.readAsText(file);
-    }
-  }
+    },
+  },
 };
 
 function isInCat(elem, flatInCategories, flatOutCategories) {

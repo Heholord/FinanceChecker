@@ -10,7 +10,7 @@
         value-format="yyyy"
         ref="yearPicker"
         @change="reloadChart"
-        :picker-options="{disabledDate: disabledDates}"
+        :picker-options="{ disabledDate: disabledDates }"
       ></el-date-picker>
       <data-downloader></data-downloader>
     </aside>
@@ -38,10 +38,29 @@
               :data="dataEntry.values"
               class="table"
             >
-              <el-table-column prop="date" label="Date" width="120"></el-table-column>
-              <el-table-column prop="in" label="Income" width="100" align="right"></el-table-column>
-              <el-table-column prop="out" label="Outgoing" width="100" align="right"></el-table-column>
-              <el-table-column prop="diff" label="Difference" width="100" align="right"></el-table-column>
+              <el-table-column
+                prop="date"
+                label="Date"
+                width="120"
+              ></el-table-column>
+              <el-table-column
+                prop="in"
+                label="Income"
+                width="100"
+                align="right"
+              ></el-table-column>
+              <el-table-column
+                prop="out"
+                label="Outgoing"
+                width="100"
+                align="right"
+              ></el-table-column>
+              <el-table-column
+                prop="diff"
+                label="Difference"
+                width="100"
+                align="right"
+              ></el-table-column>
               <el-table-column
                 prop="save"
                 label="Save"
@@ -72,13 +91,13 @@ export default {
       chartData: { datasets: [], labels: [] },
       displayDate: undefined,
       data: [],
-      transparent: true
+      transparent: true,
     };
   },
   computed: {
-    ...mapGetters(["disabledDates"])
+    ...mapGetters(["disabledDates"]),
   },
-  beforeMount: function() {
+  beforeMount: function () {
     this.setData();
   },
   methods: {
@@ -86,7 +105,7 @@ export default {
       this.transparent = !stacked;
       this.chartData = this.$createChartData(
         this.$store.getters.filter("", this.displayDate),
-        this.transparent
+        this.transparent,
       ).historical;
     },
     focusPicker() {
@@ -100,7 +119,7 @@ export default {
       this.data = [];
       this.chartData = this.$createChartData(
         this.$store.getters.filter("", this.displayDate),
-        this.transparent
+        this.transparent,
       ).historical;
       const dateList = this.$store.getters.dateList(this.displayDate);
 
@@ -111,7 +130,7 @@ export default {
         });
       }
 
-      dateList.forEach(date => {
+      dateList.forEach((date) => {
         var filterDate = date;
         if (this.displayDate) {
           filterDate += this.displayDate; // for filtering when a year has been selected, format September2018
@@ -119,16 +138,16 @@ export default {
         let filteredData = this.$store.getters.filter("", filterDate);
         let values = [];
         if (Object.keys(filteredData.data).length > 0) {
-          values = filteredData.sorting.map(key => {
+          values = filteredData.sorting.map((key) => {
             let income = 0;
             if (filteredData.data.in)
               income = Math.abs(
-                Math.round(filteredData.data.in.values[key] * 100) / 100
+                Math.round(filteredData.data.in.values[key] * 100) / 100,
               );
             let outgoing = 0;
             if (filteredData.data.out)
               outgoing = Math.abs(
-                Math.round(filteredData.data.out.values[key] * 100) / 100
+                Math.round(filteredData.data.out.values[key] * 100) / 100,
               );
             let save = 0;
             if (filteredData.data.save)
@@ -138,13 +157,13 @@ export default {
               in: income + " €",
               out: outgoing + " €",
               diff: Math.round((income - outgoing) * 100) / 100 + " €",
-              save: save * -1 + " €"
+              save: save * -1 + " €",
             };
           });
         }
         this.data.push({
           date: date,
-          values: values
+          values: values,
         });
       });
       this.loaded = true;
@@ -158,13 +177,13 @@ export default {
           sums[index] = "Sum";
           return;
         }
-        const values = data.map(item => {
+        const values = data.map((item) => {
           if (typeof item[column.property] === "string")
             return +item[column.property].replace(" €", "");
           else return item[column.property];
         });
         if ([1, 2, 3, 4].includes(index)) {
-          if (!values.every(value => isNaN(value))) {
+          if (!values.every((value) => isNaN(value))) {
             sums[index] = values.reduce((prev, curr) => {
               const value = Number(curr);
               if (!isNaN(value)) {
@@ -181,8 +200,8 @@ export default {
       });
 
       return sums;
-    }
-  }
+    },
+  },
 };
 </script>
 

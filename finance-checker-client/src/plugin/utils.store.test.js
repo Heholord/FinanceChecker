@@ -16,7 +16,10 @@ import {
 // The frozen snapshot of the demo dataset: 962 entries, 2015-2018,
 // a complete {version, categories, data} store.
 const fixture = JSON.parse(
-  fs.readFileSync(new URL("../../fixtures/store-sample.json", import.meta.url), "utf8")
+  fs.readFileSync(
+    new URL("../../fixtures/store-sample.json", import.meta.url),
+    "utf8",
+  ),
 );
 
 const entry = (day, amount, info = "TEST") => ({
@@ -28,7 +31,9 @@ const entry = (day, amount, info = "TEST") => ({
 });
 
 const tree = () => ({
-  2020: { May: { 1: [entry("1", "-1"), entry("1", "-2")], 2: [entry("2", "-3")] } },
+  2020: {
+    May: { 1: [entry("1", "-1"), entry("1", "-2")], 2: [entry("2", "-3")] },
+  },
 });
 
 describe("store fixture sanity", () => {
@@ -61,7 +66,7 @@ describe("findEarliestLatestDate", () => {
   });
 
   it("accepts localised month keys through replaceMonthName", () => {
-    const data = { 2015: { "Jänner": { 5: [] }, "März": { 9: [] } } };
+    const data = { 2015: { Jänner: { 5: [] }, März: { 9: [] } } };
     const [earliest, latest] = findEarliestLatestDate(data);
     expect(earliest.toLocaleDateString("en-CA")).toBe("2015-01-05");
     expect(latest.toLocaleDateString("en-CA")).toBe("2015-03-09");
@@ -69,7 +74,11 @@ describe("findEarliestLatestDate", () => {
 
   it("skips impossible days (Feb 30, Apr 31) and unknown months", () => {
     const data = {
-      2020: { February: { 30: [], 28: [] }, April: { 31: [], 30: [] }, Smarch: { 4: [] } },
+      2020: {
+        February: { 30: [], 28: [] },
+        April: { 31: [], 30: [] },
+        Smarch: { 4: [] },
+      },
     };
     const [earliest, latest] = findEarliestLatestDate(data);
     expect(earliest.toLocaleDateString("en-CA")).toBe("2020-02-28");
@@ -77,10 +86,14 @@ describe("findEarliestLatestDate", () => {
   });
 
   it("knows leap years", () => {
-    const [leapEarly, leapLate] = findEarliestLatestDate({ 2020: { February: { 29: [] } } });
+    const [leapEarly, leapLate] = findEarliestLatestDate({
+      2020: { February: { 29: [] } },
+    });
     expect(leapEarly.toLocaleDateString("en-CA")).toBe("2020-02-29");
     expect(leapLate.toLocaleDateString("en-CA")).toBe("2020-02-29");
-    const [nonLeap] = findEarliestLatestDate({ 2019: { February: { 29: [], 28: [] } } });
+    const [nonLeap] = findEarliestLatestDate({
+      2019: { February: { 29: [], 28: [] } },
+    });
     expect(nonLeap.toLocaleDateString("en-CA")).toBe("2019-02-28");
   });
 
@@ -130,9 +143,15 @@ describe("getDateList", () => {
   });
 
   it("lists day numbers for a month, correct length", () => {
-    expect(getDateList("February2016", "2015-01-01", "2018-12-31")).toHaveLength(29); // leap year
-    expect(getDateList("February2015", "2015-01-01", "2018-12-31")).toHaveLength(28);
-    expect(getDateList("November2015", "2015-01-01", "2018-12-31")[0]).toBe("1");
+    expect(
+      getDateList("February2016", "2015-01-01", "2018-12-31"),
+    ).toHaveLength(29); // leap year
+    expect(
+      getDateList("February2015", "2015-01-01", "2018-12-31"),
+    ).toHaveLength(28);
+    expect(getDateList("November2015", "2015-01-01", "2018-12-31")[0]).toBe(
+      "1",
+    );
   });
 });
 
@@ -148,9 +167,17 @@ describe("addToCategory", () => {
 
   it("keys historical values by the selected granularity", () => {
     let out = {};
-    out = addToCategory(out, "food", "2020", { month: "May", day: "3", amount: "-5" });
+    out = addToCategory(out, "food", "2020", {
+      month: "May",
+      day: "3",
+      amount: "-5",
+    });
     expect(Object.keys(out.food.values)).toEqual(["May"]);
-    out = addToCategory(out, "food", "May2020", { month: "May", day: "3", amount: "-5" });
+    out = addToCategory(out, "food", "May2020", {
+      month: "May",
+      day: "3",
+      amount: "-5",
+    });
     // Integer-like keys sort first in JS objects, so compare as a set.
     expect(Object.keys(out.food.values).sort()).toEqual(["3", "May"]);
   });
@@ -161,20 +188,35 @@ describe("fillUpHistoricalData", () => {
     const partial = {
       food: { sum: -10, values: { 2015: -10 }, entries: [] },
     };
-    const out = fillUpHistoricalData(partial, undefined, "2015-01-01", "2017-12-31");
+    const out = fillUpHistoricalData(
+      partial,
+      undefined,
+      "2015-01-01",
+      "2017-12-31",
+    );
     expect(out.sorting).toEqual(["2015", "2016", "2017"]);
     expect(out.data.food.values).toEqual({ 2015: -10, 2016: 0, 2017: 0 });
   });
 
   it("does not overwrite values that exist", () => {
     const partial = { food: { sum: 0, values: { 2016: -42 }, entries: [] } };
-    const out = fillUpHistoricalData(partial, undefined, "2015-01-01", "2017-12-31");
+    const out = fillUpHistoricalData(
+      partial,
+      undefined,
+      "2015-01-01",
+      "2017-12-31",
+    );
     expect(out.data.food.values["2016"]).toBe(-42);
   });
 
   it("fills every day of a month", () => {
-    const partial = { food: { sum: 0, values: { "1": -5 }, entries: [] } };
-    const out = fillUpHistoricalData(partial, "February2016", "2015-01-01", "2018-12-31");
+    const partial = { food: { sum: 0, values: { 1: -5 }, entries: [] } };
+    const out = fillUpHistoricalData(
+      partial,
+      "February2016",
+      "2015-01-01",
+      "2018-12-31",
+    );
     expect(out.sorting).toHaveLength(29);
     expect(Object.keys(out.data.food.values)).toHaveLength(29);
   });
@@ -230,7 +272,9 @@ describe("insertElem / deleteElem / updateElem", () => {
 
   it("is a silent no-op for a day bucket that does not exist", () => {
     const data = tree();
-    expect(deleteElem(data, { ...entry("1", "-1"), month: "June" })).toBe(false);
+    expect(deleteElem(data, { ...entry("1", "-1"), month: "June" })).toBe(
+      false,
+    );
     expect(data["2020"].May["1"]).toHaveLength(2);
   });
 
@@ -260,14 +304,20 @@ describe("insertElem / deleteElem / updateElem", () => {
   it("inserts when the entry to update is not in the store", () => {
     const data = tree();
     updateElem(data, { ...entry("1", "ghost") }, entry("1", "-42"));
-    expect(data["2020"].May["1"].map((e) => e.amount)).toEqual(["-1", "-2", "-42"]);
+    expect(data["2020"].May["1"].map((e) => e.amount)).toEqual([
+      "-1",
+      "-2",
+      "-42",
+    ]);
   });
 
   it("does not replace the last entry when a same-day target is missing", () => {
     const data = tree();
     updateElem(data, { ...entry("1", "ghost") }, entry("1", "-42"));
     expect(data["2020"].May["1"].some((e) => e.amount === "-42")).toBe(true);
-    expect(data["2020"].May["1"].filter((e) => e.amount === "-2")).toHaveLength(1);
+    expect(data["2020"].May["1"].filter((e) => e.amount === "-2")).toHaveLength(
+      1,
+    );
   });
 });
 
@@ -275,7 +325,9 @@ describe("redundant data round-trip", () => {
   it("strips the date fields on export", () => {
     const exported = removeRedundantData({
       categories: { out: ["X"] },
-      data: { 2020: { May: { 1: [{ ...entry("1", "-1"), date: "2020-05-01" }] } } },
+      data: {
+        2020: { May: { 1: [{ ...entry("1", "-1"), date: "2020-05-01" }] } },
+      },
     });
     const e = exported.data["2020"].May["1"][0];
     expect(e).toEqual({ info: "TEST", amount: "-1" });
@@ -296,7 +348,10 @@ describe("redundant data round-trip", () => {
 
   it("is idempotent at the stripped level (strip -> restore -> strip)", () => {
     const once = removeRedundantData(fixture);
-    const twice = removeRedundantData({ categories: once.categories, data: addRedundantData(once.data) });
+    const twice = removeRedundantData({
+      categories: once.categories,
+      data: addRedundantData(once.data),
+    });
     expect(twice).toEqual(once);
   });
 
@@ -304,10 +359,13 @@ describe("redundant data round-trip", () => {
     const restored = addRedundantData(removeRedundantData(fixture).data);
     let before = 0;
     let after = 0;
-    for (const y in fixture.data) for (const m in fixture.data[y]) for (const d in fixture.data[y][m])
-      before += fixture.data[y][m][d].length;
-    for (const y in restored) for (const m in restored[y]) for (const d in restored[y][m])
-      after += restored[y][m][d].length;
+    for (const y in fixture.data)
+      for (const m in fixture.data[y])
+        for (const d in fixture.data[y][m])
+          before += fixture.data[y][m][d].length;
+    for (const y in restored)
+      for (const m in restored[y])
+        for (const d in restored[y][m]) after += restored[y][m][d].length;
     expect(after).toBe(before);
     expect(after).toBe(962);
   });

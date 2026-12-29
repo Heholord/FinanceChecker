@@ -10,7 +10,11 @@
     <div class="width-center">
       <div class="center-content">
         <div v-if="!$store.getters.hasData" class="tabs">
-          <choices :choices="choices" title="You haven't uploaded any data yet" @select="execute"></choices>
+          <choices
+            :choices="choices"
+            title="You haven't uploaded any data yet"
+            @select="execute"
+          ></choices>
         </div>
         <div v-else class="tabs">
           <selection
@@ -19,12 +23,16 @@
               {
                 key: 'category',
                 icon: 'el-icon-menu',
-                text: 'Category Browser'
+                text: 'Category Browser',
               },
-              { key: 'special', icon: 'el-icon-star-on', text: 'Special Stats' }
+              {
+                key: 'special',
+                icon: 'el-icon-star-on',
+                text: 'Special Stats',
+              },
             ]"
             default="overview"
-            @selected="key => (this.selected = key)"
+            @selected="(key) => (this.selected = key)"
           />
           <div class="content">
             <Overview v-if="selected === 'overview'" />
@@ -55,7 +63,7 @@ export default {
     RootNav,
     Choices,
     Heading,
-    Selection
+    Selection,
   },
   data() {
     return {
@@ -65,21 +73,21 @@ export default {
           text: "Click here",
           subtext: "and I will bring you to the upload page",
           image: "avatars/upload.svg",
-          route: "/manage"
+          route: "/manage",
         },
         {
           text: "... or stay on this page",
           subtext: "There is no need to hurry",
-          info: true
-        }
-      ]
+          info: true,
+        },
+      ],
     };
   },
   methods: {
     execute(choice) {
       this.$routeTo(choice.route);
-    }
-  }
+    },
+  },
 };
 </script>
 

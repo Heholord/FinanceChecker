@@ -10,25 +10,24 @@
   </div>
 </template>
 
-
 <script>
 import LineChart from "./LineChart.vue";
 
 export default {
   components: {
-    LineChart
+    LineChart,
   },
   props: {
     chartData: Object,
     stacked: {
       optional: true,
-      default: true
-    }
+      default: true,
+    },
   },
   data() {
     return {
-      isStacked: this.stacked
+      isStacked: this.stacked,
     };
-  }
+  },
 };
 </script>

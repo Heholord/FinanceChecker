@@ -8,13 +8,17 @@
           <ul>
             <li class="headline thick">
               .headline.thick: Roboto Black
-              <br>Text with short linespacing. Because this is a title man.
+              <br />Text with short linespacing. Because this is a title man.
             </li>
-            <li class="headline bold">.headline.bold (for buttons): Roboto Bold</li>
+            <li class="headline bold">
+              .headline.bold (for buttons): Roboto Bold
+            </li>
             <li class="headline">.headline: Roboto</li>
             <li class="article">
               .article: Source Sans
-              <br>Example: Long texts need more line spacing because it is harder to tell where the line starts. Headlines and titles on the other hand don't need as much line spacing.
+              <br />Example: Long texts need more line spacing because it is
+              harder to tell where the line starts. Headlines and titles on the
+              other hand don't need as much line spacing.
             </li>
             <li>General UI: Inter; Fallback: Lato, sans-serif</li>
           </ul>
@@ -175,7 +179,7 @@
 import Heading from "@/components/Heading";
 export default {
   name: "DesignSystem",
-  components: { Heading }
+  components: { Heading },
 };
 </script>
 

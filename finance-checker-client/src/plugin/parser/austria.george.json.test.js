@@ -5,7 +5,10 @@ import { parse } from "./austria.george.json.js";
 // The fixture is the current George export format, 278 transactions covering
 // 2025-01 to 2025-06, supplied anonymized. If it is ever replaced, these
 // numbers are the contract that has to be re-derived deliberately.
-const fixtureUrl = new URL("../../../fixtures/george-export.json", import.meta.url);
+const fixtureUrl = new URL(
+  "../../../fixtures/george-export.json",
+  import.meta.url,
+);
 const content = fs.readFileSync(fixtureUrl, "utf8");
 const rawRows = JSON.parse(content);
 
@@ -44,7 +47,7 @@ describe("austria.george.json parser", () => {
 
   it("drops exactly the zero-amount rows", () => {
     const zeroRows = rawRows.filter(
-      (row) => row.amount.value / Math.pow(10, row.amount.precision) === 0
+      (row) => row.amount.value / Math.pow(10, row.amount.precision) === 0,
     );
     expect(zeroRows).toHaveLength(3);
     expect(entries).toHaveLength(rawRows.length - zeroRows.length);

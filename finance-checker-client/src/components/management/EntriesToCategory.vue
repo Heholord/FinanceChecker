@@ -8,8 +8,12 @@
       center
     >
       <span>
-        The entry {{activeEntry.info}} has similarities with a categorized entry {{shouldUse.elem}} ({{shouldUse.similarity}}% similarity). Sould the new entry be placed in path
-        <el-tag type="info">{{$readableCategoryPath(shouldUse.categoryPath)}}</el-tag>as well?
+        The entry {{ activeEntry.info }} has similarities with a categorized
+        entry {{ shouldUse.elem }} ({{ shouldUse.similarity }}% similarity).
+        Sould the new entry be placed in path
+        <el-tag type="info">{{
+          $readableCategoryPath(shouldUse.categoryPath)
+        }}</el-tag>as well?
       </span>
       <span slot="footer" class="dialog-footer">
         <el-button @click="use(false)">No</el-button>
@@ -20,17 +24,34 @@
     <!-- make check animation here -->
     <div class="progress" :style="'width: ' + progress + 'vw'"></div>
     <div v-show="!progressClass" class="category-chooser">
-      <em>{{elemText}}</em>
-      <el-alert v-if="canInsertIntoCategory" type="success" :closable="false" show-icon>
+      <em>{{ elemText }}</em>
+      <el-alert
+        v-if="canInsertIntoCategory"
+        type="success"
+        :closable="false"
+        show-icon
+      >
         Currently category
-        <el-tag type="info">{{selectedCategoryPrint}}</el-tag>is selected
+        <el-tag type="info">{{ selectedCategoryPrint }}</el-tag>is selected
       </el-alert>
-      <el-alert v-else-if="isCategorySelected" type="warning" :closable="false" show-icon>
+      <el-alert
+        v-else-if="isCategorySelected"
+        type="warning"
+        :closable="false"
+        show-icon
+      >
         The selected category
-        <el-tag type="info">{{selectedCategoryPrint}}</el-tag>has subcategories, thus no entries can be added to this category.
+        <el-tag type="info">{{ selectedCategoryPrint }}</el-tag>has
+        subcategories, thus no entries can be added to this category.
         <br />Please specify the category or add a new subcategory.
       </el-alert>
-      <el-alert v-else title="No category selected" type="info" :closable="false" show-icon></el-alert>
+      <el-alert
+        v-else
+        title="No category selected"
+        type="info"
+        :closable="false"
+        show-icon
+      ></el-alert>
       <category-tree
         :categories="[rootPath(activeEntry)]"
         :activeCategories="[this.selectedCategory]"
@@ -47,37 +68,63 @@
         >
           <div class="popover content">
             <p>Do you want to create a new category in</p>
-            <el-tag type="info">{{selectedCategoryPrint}}</el-tag>
-            <el-alert v-if="isLeaf(selectedCategory)" type="warning" :closable="false" show-icon>
+            <el-tag type="info">{{ selectedCategoryPrint }}</el-tag>
+            <el-alert
+              v-if="isLeaf(selectedCategory)"
+              type="warning"
+              :closable="false"
+              show-icon
+            >
               <p>
                 The selected category
-                <el-tag type="info">{{selectedCategoryPrint}}</el-tag>contains entries. If you still decide to add a new subcategory to this category, the existing entries will be placed into an
-                <el-tag type="info">{{selectedCategoryPrint}} > other</el-tag>subcategory.
+                <el-tag type="info">{{ selectedCategoryPrint }}</el-tag>contains
+                entries. If you still decide to add a new subcategory to this
+                category, the existing entries will be placed into an
+                <el-tag type="info">{{ selectedCategoryPrint }} > other</el-tag
+                >subcategory.
               </p>
             </el-alert>
             <label>The category should be named:</label>
-            <el-input placeholder="category name" v-model="newCategory"></el-input>
+            <el-input
+              placeholder="category name"
+              v-model="newCategory"
+            ></el-input>
 
             <div class="popover buttons">
-              <el-button size="mini" type="text" @click="newCategoryPopover = false">cancel</el-button>
-              <el-button type="primary" size="mini" @click="setNewCategoryName">confirm</el-button>
+              <el-button
+                size="mini"
+                type="text"
+                @click="newCategoryPopover = false"
+                >cancel</el-button
+              >
+              <el-button type="primary" size="mini" @click="setNewCategoryName"
+                >confirm</el-button
+              >
             </div>
           </div>
-          <el-button icon="el-icon-plus" slot="reference">New Category</el-button>
+          <el-button icon="el-icon-plus" slot="reference"
+            >New Category</el-button
+          >
         </el-popover>
-        <el-button class="btn skip" type="info" icon="el-icon-caret-right" @click="nextEntry">Skip</el-button>
+        <el-button
+          class="btn skip"
+          type="info"
+          icon="el-icon-caret-right"
+          @click="nextEntry"
+          >Skip</el-button
+        >
         <el-button
           class="btn place"
           icon="el-icon-arrow-right"
           type="success"
           @click="addElemToCategory"
           :disabled="!canInsertIntoCategory"
-        >place here</el-button>
+          >place here</el-button
+        >
       </div>
     </div>
   </div>
 </template>
-
 
 <script>
 import { flatten, getCategoryPath } from "@/plugin/utils";
@@ -96,7 +143,7 @@ export default {
       elemText: "",
       newCategory: "",
       newCategoryPopover: false,
-      shouldUse: false
+      shouldUse: false,
     };
   },
   methods: {
@@ -114,8 +161,10 @@ export default {
         } else {
           let bestMatch;
           if (categories.length > 0) {
-            bestMatch = stringSimilarity.findBestMatch(elem.info, categories)
-              .bestMatch;
+            bestMatch = stringSimilarity.findBestMatch(
+              elem.info,
+              categories,
+            ).bestMatch;
           } else {
             bestMatch = { rating: 0 };
           }
@@ -124,13 +173,13 @@ export default {
             const categoryPath = getCategoryPath(
               rootCat,
               bestMatch.target,
-              this.categories[rootCat]
+              this.categories[rootCat],
             );
             const similarity = Math.round(bestMatch.rating * 100);
             this.shouldUse = {
               similarity,
               elem: bestMatch.target,
-              categoryPath
+              categoryPath,
             };
           }
         }
@@ -150,7 +199,7 @@ export default {
       if (!this.$isEmpty(this.selectedCategory)) {
         this.$store.commit("addToCategory", {
           elem: this.activeEntry,
-          categoryPath: this.selectedCategory
+          categoryPath: this.selectedCategory,
         });
         this.nextEntry();
       }
@@ -212,7 +261,7 @@ export default {
       }
       if (!Array.isArray(categories)) return false;
       return true;
-    }
+    },
   },
   computed: {
     isShouldUse() {
@@ -237,11 +286,11 @@ export default {
         !this.$isEmpty(this.selectedCategory) &&
         this.isLeaf(this.selectedCategory)
       );
-    }
+    },
   },
   beforeMount() {
     this.nextEntry();
-  }
+  },
 };
 </script>
 

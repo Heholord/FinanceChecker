@@ -8,27 +8,27 @@
           <el-radio-button label="month"></el-radio-button>
         </el-radio-group>
         <el-date-picker
-          v-if="dateType==='year'"
+          v-if="dateType === 'year'"
           v-model="displayDate"
           type="year"
           placeholder="Pick a year"
           format="yyyy"
           value-format="yyyy"
           ref="yearPicker"
-          :picker-options="{disabledDate: disabledDates}"
+          :picker-options="{ disabledDate: disabledDates }"
         ></el-date-picker>
         <el-date-picker
-          v-if="dateType==='month'"
+          v-if="dateType === 'month'"
           v-model="displayDate"
           type="month"
           placeholder="Pick a month"
           format="yyyy-MM"
           value-format="MMMMyyyy"
           ref="monthPicker"
-          :picker-options="{disabledDate: disabledDates}"
+          :picker-options="{ disabledDate: disabledDates }"
         ></el-date-picker>
         <p>Select a category</p>
-        <CategoryTree :categories="['in', 'out','save']" @onSelect="setData" />
+        <CategoryTree :categories="['in', 'out', 'save']" @onSelect="setData" />
         <data-downloader></data-downloader>
       </el-aside>
 
@@ -37,26 +37,38 @@
           <flip-card buttonFlip class="flip-content">
             <bar-chart slot="front" :chartData="weekChartData" />
             <div slot="back" class="flex-container">
-              <div class="flex-item" v-for="(day,index) in week.total.avg" :key="index">
-                <h2>{{dayName(index)}}</h2>
+              <div
+                class="flex-item"
+                v-for="(day, index) in week.total.avg"
+                :key="index"
+              >
+                <h2>{{ dayName(index) }}</h2>
                 <em>Sum / Count</em>
-                <p>{{week.total.sum[index]}} / {{week.total.count[index]}}</p>
+                <p>
+                  {{ week.total.sum[index] }} / {{ week.total.count[index] }}
+                </p>
                 <em>
                   <span>Average</span>
                 </em>
-                <p>{{day}}</p>
+                <p>{{ day }}</p>
               </div>
             </div>
           </flip-card>
           <flip-card buttonFlip class="flip-content">
             <bar-chart slot="front" :chartData="monthChartData" />
             <div slot="back" class="flex-container">
-              <div class="flex-item" v-for="(mon,index) in month.total.avg" :key="index">
-                <h2>{{monthName(index)}}</h2>
+              <div
+                class="flex-item"
+                v-for="(mon, index) in month.total.avg"
+                :key="index"
+              >
+                <h2>{{ monthName(index) }}</h2>
                 <em>Sum / Count</em>
-                <p>{{month.total.sum[index]}} / {{month.total.count[index]}}</p>
+                <p>
+                  {{ month.total.sum[index] }} / {{ month.total.count[index] }}
+                </p>
                 <em>Average</em>
-                <p>{{mon}}</p>
+                <p>{{ mon }}</p>
               </div>
             </div>
           </flip-card>
@@ -77,7 +89,7 @@ import {
   convertMonthToString,
   convertMonthToNr,
   forEachDay,
-  forEachMonth
+  forEachMonth,
 } from "@/plugin/utils";
 import palette from "google-palette";
 
@@ -88,7 +100,7 @@ const days = [
   "Thursday",
   "Friday",
   "Saturday",
-  "Sunday"
+  "Sunday",
 ];
 
 export default {
@@ -100,60 +112,60 @@ export default {
         total: {
           sum: [],
           avg: [],
-          count: []
+          count: [],
         },
         percent: {
           sum: [],
           avg: [],
-          count: []
-        }
+          count: [],
+        },
       },
       month: {
         total: {
           sum: [],
           avg: [],
-          count: []
+          count: [],
         },
         percent: {
           sum: [],
           avg: [],
-          count: []
-        }
+          count: [],
+        },
       },
       displayDate: undefined,
-      dateType: "year"
+      dateType: "year",
     };
   },
   computed: {
     ...mapGetters(["disabledDates", "data"]),
     weekChartData() {
-      let backgrounds = palette("cb-Blues", 3).map(hex => {
+      let backgrounds = palette("cb-Blues", 3).map((hex) => {
         return "#" + hex;
       });
       const datasets = [
         {
           label: "Total",
           backgroundColor: backgrounds[0],
-          data: this.week.percent.sum
+          data: this.week.percent.sum,
         },
         {
           label: "Average per item",
           backgroundColor: backgrounds[1],
-          data: this.week.percent.avg
+          data: this.week.percent.avg,
         },
         {
           label: "Count",
           backgroundColor: backgrounds[2],
-          data: this.week.percent.count
-        }
+          data: this.week.percent.count,
+        },
       ];
       return {
         labels: days,
-        datasets
+        datasets,
       };
     },
     monthChartData() {
-      let backgrounds = palette("cb-Blues", 3).map(hex => {
+      let backgrounds = palette("cb-Blues", 3).map((hex) => {
         return "#" + hex;
       });
 
@@ -161,26 +173,26 @@ export default {
         {
           label: "Total",
           backgroundColor: backgrounds[0],
-          data: this.month.percent.sum
+          data: this.month.percent.sum,
         },
         {
           label: "Average per item",
           backgroundColor: backgrounds[1],
-          data: this.month.percent.avg
+          data: this.month.percent.avg,
         },
         {
           label: "Count",
           backgroundColor: backgrounds[2],
-          data: this.month.percent.count
-        }
+          data: this.month.percent.count,
+        },
       ];
       return {
         labels: moment.months(),
-        datasets
+        datasets,
       };
-    }
+    },
   },
-  beforeMount: function() {
+  beforeMount: function () {
     this.setData("");
   },
   methods: {
@@ -220,20 +232,21 @@ export default {
       });
 
       if (out !== null) {
-        entries = entries.map(elem => {
-          if (out) return elem.filter(elem => parseFloat(elem.amount) < 0);
-          return elem.filter(elem => parseFloat(elem.amount) > 0);
+        entries = entries.map((elem) => {
+          if (out) return elem.filter((elem) => parseFloat(elem.amount) < 0);
+          return elem.filter((elem) => parseFloat(elem.amount) > 0);
         });
       }
 
-      this.week.total.count = entries.map(elem => elem.length);
+      this.week.total.count = entries.map((elem) => elem.length);
 
       this.week.total.sum = [...entries];
       this.week.total.sum = this.week.total.sum.map((elem, index) => {
         if (elem)
           return (
             Math.round(
-              elem.reduce((sum, elem) => sum + parseFloat(elem.amount), 0) * 100
+              elem.reduce((sum, elem) => sum + parseFloat(elem.amount), 0) *
+                100,
             ) / 100
           );
         entries[index] = [];
@@ -243,7 +256,7 @@ export default {
       this.week.total.avg = [...this.week.total.sum];
       this.week.total.avg = this.week.total.avg.map(
         (sum, index) =>
-          Math.round((sum / this.week.total.count[index]) * 100) / 100
+          Math.round((sum / this.week.total.count[index]) * 100) / 100,
       );
 
       entries = [];
@@ -258,20 +271,21 @@ export default {
       });
 
       if (out !== null) {
-        entries = entries.map(elem => {
-          if (out) return elem.filter(elem => parseFloat(elem.amount) < 0);
-          return elem.filter(elem => parseFloat(elem.amount) > 0);
+        entries = entries.map((elem) => {
+          if (out) return elem.filter((elem) => parseFloat(elem.amount) < 0);
+          return elem.filter((elem) => parseFloat(elem.amount) > 0);
         });
       }
 
-      this.month.total.count = entries.map(elem => elem.length);
+      this.month.total.count = entries.map((elem) => elem.length);
 
       this.month.total.sum = [...entries];
       this.month.total.sum = this.month.total.sum.map((elem, index) => {
         if (elem)
           return (
             Math.round(
-              elem.reduce((sum, elem) => sum + parseFloat(elem.amount), 0) * 100
+              elem.reduce((sum, elem) => sum + parseFloat(elem.amount), 0) *
+                100,
             ) / 100
           );
         entries[index] = [];
@@ -281,36 +295,36 @@ export default {
       this.month.total.avg = [...this.month.total.sum];
       this.month.total.avg = this.month.total.avg.map(
         (sum, index) =>
-          Math.round((sum / this.month.total.count[index]) * 100) / 10
+          Math.round((sum / this.month.total.count[index]) * 100) / 10,
       );
 
       let sum = this.week.total.avg.reduce((s, e) => s + e);
       this.week.percent.avg = this.week.total.avg.map(
-        e => Math.round((e / sum) * 1000) / 10
+        (e) => Math.round((e / sum) * 1000) / 10,
       );
       sum = this.week.total.sum.reduce((s, e) => s + e);
       this.week.percent.sum = this.week.total.sum.map(
-        e => Math.round((e / sum) * 1000) / 10
+        (e) => Math.round((e / sum) * 1000) / 10,
       );
       sum = this.week.total.count.reduce((s, e) => s + e);
       this.week.percent.count = this.week.total.count.map(
-        e => Math.round((e / sum) * 1000) / 10
+        (e) => Math.round((e / sum) * 1000) / 10,
       );
 
       sum = this.month.total.avg.reduce((s, e) => s + e);
       this.month.percent.avg = this.month.total.avg.map(
-        e => Math.round((e / sum) * 1000) / 10
+        (e) => Math.round((e / sum) * 1000) / 10,
       );
       sum = this.month.total.sum.reduce((s, e) => s + e);
       this.month.percent.sum = this.month.total.sum.map(
-        e => Math.round((e / sum) * 1000) / 10
+        (e) => Math.round((e / sum) * 1000) / 10,
       );
       sum = this.week.total.count.reduce((s, e) => s + e);
       this.month.percent.count = this.month.total.count.map(
-        e => Math.round((e / sum) * 1000) / 10
+        (e) => Math.round((e / sum) * 1000) / 10,
       );
-    }
-  }
+    },
+  },
 };
 </script>
 

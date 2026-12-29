@@ -10,23 +10,22 @@
   >
     <i class="el-icon-upload"></i>
     <div class="el-upload__text">
-      {{getText}}
+      {{ getText }}
       or
       <em>click to upload</em>
     </div>
     <div class="el-upload__tip" slot="tip">
       <div v-show="!file">
         File must have the ending
-        <em>.{{fileType}}</em>
+        <em>.{{ fileType }}</em>
       </div>
       <div v-show="file">
         <i class="el-icon-success success"></i>
-        {{file.name}} ({{fileSizeLabeled}}) uploaded
+        {{ file.name }} ({{ fileSizeLabeled }}) uploaded
       </div>
     </div>
   </el-upload>
 </template>
-
 
 <script>
 export default {
@@ -49,7 +48,7 @@ export default {
     },
     getText() {
       return this.text ? this.text : "Drop " + this.fileType + " file here ";
-    }
+    },
   },
   methods: {
     fileTypeParsed() {
@@ -64,7 +63,7 @@ export default {
 
       if (!isFileType) {
         this.$message.error(
-          "Uploaded file must be a " + this.fileType + " file!"
+          "Uploaded file must be a " + this.fileType + " file!",
         );
       }
       if (!isLt20M) {
@@ -72,12 +71,12 @@ export default {
       }
       this.file = isFileType && isLt20M ? file : false;
       if (this.file) this.$emit("onFile", this.file);
-    }
+    },
   },
   data() {
     return {
-      file: false
+      file: false,
     };
-  }
+  },
 };
 </script>

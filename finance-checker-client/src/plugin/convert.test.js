@@ -36,7 +36,16 @@ describe("detectStoreShape", () => {
   });
 
   it("rejects everything else", () => {
-    for (const bad of [null, undefined, [], "str", 42, {}, { foo: 1 }, { data: 5 }]) {
+    for (const bad of [
+      null,
+      undefined,
+      [],
+      "str",
+      42,
+      {},
+      { foo: 1 },
+      { data: 5 },
+    ]) {
       expect(detectStoreShape(bad)).toBe("unknown");
     }
   });
@@ -91,7 +100,7 @@ describe("convert", () => {
     expect(() => convert(future)).toThrow(/reads up to v2/);
     // two-digit versions must not be misread through charAt(1)
     expect(() => convert({ version: "v10", categories: {}, data: {} })).toThrow(
-      /newer version \(v10\)/
+      /newer version \(v10\)/,
     );
   });
 

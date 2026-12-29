@@ -21,7 +21,7 @@ export default {
   name: "Heading",
   components: {},
   props: {
-    heading: String
+    heading: String,
   },
   data() {
     return { logo: logoImage };
@@ -29,8 +29,8 @@ export default {
   computed: {
     getImage() {
       return asset(this.img);
-    }
-  }
+    },
+  },
 };
 </script>
 
