@@ -251,7 +251,7 @@ export function fillUpHistoricalData(
  * Mutates and returns `returnValue`.
  *
  * @param {object} returnValue category -> { sum, values, entries } (may be empty)
- * @param {string} category the sub-category key ("all" for a leaf)
+ * @param {string} category the sub-category key (the leaf name for a leaf category)
  * @param {string|undefined} dateSelection granularity of the bucket key,
  *   same convention as getDateList(): undefined -> year, "YYYY" -> month,
  *   "MMMMYYYY" -> day
@@ -563,6 +563,13 @@ export function replaceMonthName(month) {
 export function firstPartOfCategory(str) {
   const parts = str === "" ? [] : str.split(".");
   return parts.length > 0 ? parts[0] : "";
+}
+
+/** Last segment of a dotted category path: "out.food" -> "food". */
+export function lastPartOfCategory(str) {
+  if (str === "") return "";
+  const parts = str.split(".");
+  return parts[parts.length - 1];
 }
 
 /**

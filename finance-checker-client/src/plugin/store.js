@@ -15,6 +15,7 @@ import {
   addRedundantData,
   clone,
   firstPartOfCategory,
+  lastPartOfCategory,
   isValidCat,
   updateElem,
   deleteElem,
@@ -55,7 +56,7 @@ const store = new Vuex.Store({
     /**
      * TODO: this should only be a filter
      * the assignment to categories should be a nother function
-     * @param {string} categoryPath the path of the category whos subcategories should be obtained. If there is no subcategory then a fictive subcategory "all" will be returned.
+     * @param {string} categoryPath the path of the category whos subcategories should be obtained. If the category itself is a leaf, its last path segment is used as the single key.
      * @param {string} date the date can be "undefined", a year (i.e 2010) or a month (MMMMYYYY, i.e. February2000)
      * @returns {object} creates an object with following structure:
      * - sorting {array}: list with the sorted keys of the historical data (i.e [2000, 2001, ..., 2020], [Jannuar, Feb...., December], [01, 02, ..., 31])
@@ -67,15 +68,16 @@ const store = new Vuex.Store({
      *            the value is the sum of all entries in this historical category.
      */
     filterOnCategoryAndDate: (state, getters) => (categoryPath, date) => {
-      var categoryList = {};
-      let returnValue = {};
-
       const category = getters.findCategory(categoryPath);
+      // A leaf category is an array of info strings; it has no subcategories,
+      // so its own name (last path segment) is the single bucket in the result.
+      const leafName = lastPartOfCategory(categoryPath);
+      const categoryList = {};
+      const returnValue = {};
 
-      // create flat category structure of all subcategories (if category is a leaf then create an all-subcategory)
       if (Array.isArray(category)) {
-        categoryList["all"] = category;
-        returnValue.all = { value: 0, values: {}, entries: [] }; //cummulative values, historical values, entities with info
+        categoryList[leafName] = category;
+        returnValue[leafName] = { sum: 0, values: {}, entries: [] };
       } else if (category && typeof category === "object") {
         Object.keys(category).forEach((key) => {
           categoryList[key] = flatten(category[key]);
@@ -85,7 +87,7 @@ const store = new Vuex.Store({
       const data = getDataByDate(state.data, date);
 
       forEachElem(data, (year, month, day, elem) => {
-        let workElem = clone(elem);
+        const workElem = clone(elem);
         workElem.date = moment(year + month + day, "YYYYMMMMD").format(
           "YYYY-MM-DD",
         );
@@ -95,18 +97,16 @@ const store = new Vuex.Store({
           categoryList,
         );
         if (cat) {
-          returnValue = addToCategory(returnValue, cat, date, workElem);
+          addToCategory(returnValue, cat, date, workElem);
         }
       });
 
-      returnValue = fillUpHistoricalData(
+      return fillUpHistoricalData(
         returnValue,
         date,
         state.dataStartDate,
         state.dataEndDate,
       );
-
-      return returnValue;
     },
     dateList: (state) => (date) => {
       return getDateList(date, state.dataStartDate, state.dataEndDate);
@@ -234,21 +234,20 @@ const store = new Vuex.Store({
  * @param {*} categoryList
  */
 function getCorrespondingCategory(elem, categoryPath, categoryList) {
+  // An entry with an explicit category path wins over the info-list match.
   if (elem.category && elem.category.startsWith(categoryPath)) {
     let str = elem.category.replace(categoryPath, "");
     str = cleanStringHead(str);
     const firstPart = firstPartOfCategory(str);
-    return isEmpty(firstPart) ? "all" : firstPart; //if it is leave category (i.e there are no subcategories), make a new subcat
-  } else {
-    for (let cat in categoryList) {
-      const subcatPath = isEmpty(categoryPath) ? cat : categoryPath + "." + cat;
-      if (
-        categoryList[cat].includes(elem.info) &&
-        isValidCat(elem, subcatPath)
-      ) {
-        // check if element is part of the category
-        return cat;
-      }
+    if (!isEmpty(firstPart)) return firstPart;
+    // The entry sits exactly on the selected leaf category: use its name.
+    return lastPartOfCategory(categoryPath);
+  }
+
+  for (const cat of Object.keys(categoryList)) {
+    const subcatPath = isEmpty(categoryPath) ? cat : categoryPath + "." + cat;
+    if (categoryList[cat].includes(elem.info) && isValidCat(elem, subcatPath)) {
+      return cat;
     }
   }
   return false;

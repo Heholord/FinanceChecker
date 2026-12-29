@@ -4,6 +4,7 @@ import {
   flatten,
   renderCategory,
   firstPartOfCategory,
+  lastPartOfCategory,
   getYear,
   getMonthAsString,
   getMonthAsNr,
@@ -83,9 +84,12 @@ describe("category tree", () => {
     expect(resolveCategory([], tree)).toBe(tree);
   });
 
-  it("reads the first segment of a path", () => {
+  it("reads the first and last segment of a path", () => {
     expect(firstPartOfCategory("in.food.migros")).toBe("in");
     expect(firstPartOfCategory("")).toBe("");
+    expect(lastPartOfCategory("in.food.migros")).toBe("migros");
+    expect(lastPartOfCategory("save")).toBe("save");
+    expect(lastPartOfCategory("")).toBe("");
   });
 
   it("matches known root prefixes", () => {
