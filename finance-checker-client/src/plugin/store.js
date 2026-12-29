@@ -67,7 +67,7 @@ const store = new Vuex.Store({
      *            So the historical key is dependent on the given date format. If date is "undefined" then the years are the keys. If the given date is a year (i.e 2010) then the months are the keys and if the year is of format (MMMMYYYY, i.e. February2000) then the keys are the days of this month.
      *            the value is the sum of all entries in this historical category.
      */
-    filter: (state, getters) => (categoryPath, date) => {
+    filterOnCategoryAndDate: (state, getters) => (categoryPath, date) => {
       var categoryList = {};
       let returnValue = {};
 

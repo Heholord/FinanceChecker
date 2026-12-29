@@ -178,7 +178,7 @@ export default {
       }
     },
     showEntries(row) {
-      let filteredData = this.$store.getters.filter(
+      let filteredData = this.$store.getters.filterOnCategoryAndDate(
         this.lastCategoryPath,
         this.displayDate,
       );
@@ -192,7 +192,7 @@ export default {
     async setChartData(categoryPath) {
       this.loaded = false;
 
-      let filteredData = this.$store.getters.filter(
+      let filteredData = this.$store.getters.filterOnCategoryAndDate(
         categoryPath,
         this.displayDate,
       );

@@ -213,7 +213,7 @@ export default {
     async setData() {
       //(categoryPath) {
 
-      // let filteredData = this.$store.getters.filter(
+      // let filteredData = this.$store.getters.filterOnCategoryAndDate(
       //   categoryPath,
       //   this.displayDate
       // );
