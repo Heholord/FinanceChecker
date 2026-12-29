@@ -12,7 +12,7 @@ export function parse(content) {
     day = date.date();
     let parsedDayEntry = parseDayEntry(elem);
     if (parsedDayEntry) {
-      prepareDataOnDate(year, month, day, data);
+      prepareDataOnDate(data, year, month, day);
       data[year][month][day].push({
         year: year,
         month: month,

@@ -88,7 +88,7 @@ const store = new Vuex.Store({
         }
       );
 
-      const data = getDataByDate(date, state.data);
+      const data = getDataByDate(state.data, date);
 
       forEachElem(data, (year, month, day, elem) => {
         let workElem = clone(elem);

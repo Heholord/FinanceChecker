@@ -65,23 +65,23 @@ describe("findEarliestLatestDate", () => {
 
 describe("getDataByDate", () => {
   it("returns the whole dataset when no date is given", () => {
-    expect(getDataByDate(undefined, fixture.data)).toBe(fixture.data);
+    expect(getDataByDate(fixture.data, undefined)).toBe(fixture.data);
   });
 
   it("narrows to a year", () => {
-    const only = getDataByDate("2016", fixture.data);
+    const only = getDataByDate(fixture.data, "2016");
     expect(Object.keys(only)).toEqual(["2016"]);
     expect(only["2016"]).toBe(fixture.data["2016"]);
   });
 
   it("narrows to a month, keyed MMMMYYYY", () => {
-    const only = getDataByDate("November2015", fixture.data);
+    const only = getDataByDate(fixture.data, "November2015");
     expect(Object.keys(only)).toEqual(["2015"]);
     expect(Object.keys(only["2015"])).toEqual(["November"]);
   });
 
   it("returns nothing for a year that has no data", () => {
-    expect(getDataByDate("1999", fixture.data)).toEqual({});
+    expect(getDataByDate(fixture.data, "1999")).toEqual({});
   });
 });
 

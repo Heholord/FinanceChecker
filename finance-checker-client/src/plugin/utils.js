@@ -116,6 +116,17 @@ export function getYear(dateString) {
   return dateString.substring(dateString.length - 4, dateString.length);
 }
 
+/**
+ * Earliest and latest day that has an entry, from the year/month/day buckets.
+ *
+ * KNOWN BUG (ticket 19): dates are built with the "YYYY-MM-DD" format while
+ * `month` is a NAME, so moment misparses ("2015-September-7" -> 2015-07-01,
+ * "2018-December-31" -> invalid) and the bounds are not the real span.
+ * Callers: store.js:201 (feeds dataStartDate/dataEndDate).
+ *
+ * @param {object} data year -> month -> day -> entries
+ * @returns {[Date, Date]} [earliest, latest] -- lower bound first
+ */
 export function findEarliestLatestDate(data) {
   let lowestDate = moment("9999-12-31", "YYYY-MM-DD").toDate();
   let highestDate = moment("0000-01-01", "YYYY-MM-DD").toDate();
@@ -132,8 +143,16 @@ export function findEarliestLatestDate(data) {
 }
 
 /**
- * Data might have holes (for example, on day 15 no incoming entry was found). For the graphical display these holes have to be filled up.
- * i.e. with 0 or NaN. In this case 0 was choosen.
+ * Fills the gaps in an aggregation so charts have a value for every bucket.
+ * For each category in `returnValue`, every date in the date list that has no
+ * historical value is set to 0. Existing values are never overwritten.
+ *
+ * @param {object} returnValue category -> { sum, values: {bucket: number}, entries }
+ * @param {string|undefined} date ``"YYYY"`` -> keys are month names,
+ *   ``"MMMMYYYY"`` -> keys are day numbers, undefined -> keys are years.
+ * @param {string} dataStartDate ISO date, lower bound for the year list
+ * @param {string} dataEndDate ISO date, upper bound for the year list
+ * @returns {{sorting: string[], data: object}} the x-axis order and the filled data
  */
 export function fillUpHistoricalData(
   returnValue,
@@ -156,6 +175,19 @@ export function fillUpHistoricalData(
   return { sorting: dateList, data: returnValue };
 }
 
+/**
+ * Adds one entry to a category's aggregate, creating it on first use.
+ * Accumulates the running sum, the historical bucket value and the entry list.
+ * Mutates and returns `returnValue`.
+ *
+ * @param {object} returnValue category -> { sum, values, entries } (may be empty)
+ * @param {string} category the sub-category key ("all" for a leaf)
+ * @param {string|undefined} dateSelection granularity of the bucket key,
+ *   same convention as getDateList(): undefined -> year, "YYYY" -> month,
+ *   "MMMMYYYY" -> day
+ * @param {object} elem entry, `amount` is parsed with +elem.amount
+ * @returns {object} the same `returnValue`
+ */
 export function addToCategory(returnValue, category, dateSelection, elem) {
   const sum = +elem.amount;
   if (!returnValue[category])
@@ -229,6 +261,13 @@ export function renderCategory(path, cat) {
   return returnValue;
 }
 
+/**
+ * Which bucket an entry belongs to in a historical series, and its value.
+ *
+ * @param {string|undefined} date same granularity convention as getDateList()
+ * @param {object} elem entry with year / month / day / amount
+ * @returns {{key: string, value: number}} bucket key and signed amount
+ */
 export function getHistoricalValue(date, elem) {
   let historicalValue = { key: undefined, value: +elem.amount };
 
@@ -244,7 +283,16 @@ export function getHistoricalValue(date, elem) {
   return historicalValue;
 }
 
-export function getDataByDate(date, fullData) {
+/**
+ * Narrows the store to one date slice. Returns the store itself (not a copy)
+ * when no date is given.
+ *
+ * @param {object} fullData year -> month -> day -> entries
+ * @param {string|undefined} date ``"YYYY"`` for a year, ``"MMMMYYYY"`` for a
+ *   month, undefined for everything
+ * @returns {object} the matching subtree (shared references, not deep-cloned)
+ */
+export function getDataByDate(fullData, date) {
   let data = fullData;
 
   if (date) {
@@ -268,6 +316,16 @@ export function getDataByDate(date, fullData) {
   return data;
 }
 
+/**
+ * The bucket keys for a given granularity -- the x-axis of every chart.
+ *
+ * @param {string|undefined} date undefined -> year numbers in
+ *   [dataStartDate, dataEndDate]; ``"YYYY"`` -> the 12 month names;
+ *   ``"MMMMYYYY"`` -> day numbers of that month ("1".."31")
+ * @param {string} dataStartDate ISO date, only used when `date` is undefined
+ * @param {string} dataEndDate ISO date, only used when `date` is undefined
+ * @returns {string[]} bucket keys, in display order
+ */
 export function getDateList(date, dataStartDate, dataEndDate) {
   let datesList = [];
 
@@ -324,17 +382,37 @@ export function getCategoryPath(path, findValue, categories) {
   return returnValue;
 }
 
-export function prepareDataOnDate(year, month, day, data) {
+/**
+ * Makes sure the year/month/day bucket exists in `data`, creating the missing
+ * levels. Mutates `data`; the day bucket is left as an existing array.
+ *
+ * @param {object} data year -> month -> day -> entries, mutated in place
+ * @param {string|number} year
+ * @param {string} month month name, e.g. "May"
+ * @param {string|number} day
+ */
+export function prepareDataOnDate(data, year, month, day) {
   if (!data[year]) data[year] = {};
   if (!data[year][month]) data[year][month] = {};
   if (!data[year][month][day]) data[year][month][day] = [];
 }
 
+/**
+ * Reverse of removeRedundantData(): rebuilds the year/month/day fields on
+ * every entry from the bucket it sits in, and normalises month names through
+ * replaceMonthName(). Returns a new store data tree; does not mutate `data`.
+ *
+ * Note: the restored year/month/day/... fields are STRINGS taken from the
+ * bucket keys, while the George parser writes them as numbers.
+ *
+ * @param {object} data year -> month -> day -> entries (date fields stripped)
+ * @returns {object} new data tree with the date fields restored
+ */
 export function addRedundantData(data) {
   let returnValue = {};
   forEachElem(data, (year, month, day, elem) => {
     let replacedMonth = replaceMonthName(month);
-    prepareDataOnDate(year, replacedMonth, day, returnValue);
+    prepareDataOnDate(returnValue, year, replacedMonth, day);
 
     returnValue[year][replacedMonth][day].push({
       year: year,
@@ -346,6 +424,14 @@ export function addRedundantData(data) {
   return returnValue;
 }
 
+/**
+ * Strips the duplicated date fields (year, month, day, date) from every entry
+ * before export, and returns a complete, versioned store envelope.
+ *
+ * @param {{categories: object, data: object}} data store (or anything shaped
+ *   like {categories, data})
+ * @returns {{version: string, categories: object, data: object}} exportable envelope
+ */
 export function removeRedundantData(data) {
   let returnValue = {
     version: dataVersion,
@@ -359,7 +445,7 @@ export function removeRedundantData(data) {
     delete copyElem.day;
     delete copyElem.date;
 
-    prepareDataOnDate(year, month, day, returnValue.data);
+    prepareDataOnDate(returnValue.data, year, month, day);
 
     returnValue.data[year][month][day].push(copyElem);
   });
@@ -584,6 +670,19 @@ export function convert(oldData) {
   return oldData;
 }
 
+/**
+ * Replaces an entry, in place when the date did not change, otherwise by
+ * deleting it from the old bucket and inserting it into the new one.
+ *
+ * KNOWN BUG (ticket 19): the cross-day branch passes the DAY ARRAY to
+ * deleteElem(), which expects the whole store, and throws TypeError.
+ * Same-day replaces are fine.
+ *
+ * @param {object} data year -> month -> day -> entries, mutated in place
+ * @param {object} oldValue entry to replace (must be the same object that is
+ *   in the array: lookup is by identity via indexOf)
+ * @param {object} newValue replacement entry
+ */
 export function updateElem(data, oldValue, newValue) {
   let dateList = data[oldValue.year][oldValue.month][oldValue.day];
   if (
@@ -600,12 +699,29 @@ export function updateElem(data, oldValue, newValue) {
   }
 }
 
+/**
+ * Removes one entry from its day bucket. Lookup is by IDENTITY (indexOf), so
+ * `oldValue` must be the very object stored in the array.
+ *
+ * KNOWN BUG (ticket 19): when oldValue is not in the list, indexOf returns -1
+ * and splice(-1, 1) removes the LAST entry of that day -- silent data loss.
+ *
+ * @param {object} data year -> month -> day -> entries, mutated in place
+ * @param {object} oldValue the entry object to remove
+ */
 export function deleteElem(data, oldValue) {
   let dateList = data[oldValue.year][oldValue.month][oldValue.day];
   dateList.splice(dateList.indexOf(oldValue), 1);
 }
 
+/**
+ * Appends an entry to its day bucket, creating the year/month/day levels when
+ * they do not exist yet.
+ *
+ * @param {object} data year -> month -> day -> entries, mutated in place
+ * @param {object} newValue entry with year, month, day
+ */
 export function insertElem(data, newValue) {
-  prepareDataOnDate(newValue.year, newValue.month, newValue.day, data);
+  prepareDataOnDate(data, newValue.year, newValue.month, newValue.day);
   data[newValue.year][newValue.month][newValue.day].push(newValue);
 }

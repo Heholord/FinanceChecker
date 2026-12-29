@@ -53,7 +53,7 @@ export default {
             }
           }
           newElem.amount = newAmount;
-          prepareDataOnDate(year, month, day, returnValue);
+          prepareDataOnDate(returnValue, year, month, day);
           returnValue[year][month][day].push(newElem);
         }
       });
