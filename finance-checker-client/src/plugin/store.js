@@ -69,15 +69,15 @@ const store = new Vuex.Store({
       // A leaf category is an array of info strings; it has no subcategories,
       // so its own name (last path segment) is the single bucket in the result.
       const leafName = lastPartOfCategory(categoryPath);
-      const categoryList = {};
+      const leavesByCategory = {};
       const returnValue = {};
 
       if (Array.isArray(categoryTree)) {
-        categoryList[leafName] = categoryTree;
+        leavesByCategory[leafName] = categoryTree;
         returnValue[leafName] = { sum: 0, values: {}, entries: [] };
       } else if (categoryTree && typeof categoryTree === "object") {
         Object.keys(categoryTree).forEach((key) => {
-          categoryList[key] = flatten(categoryTree[key]);
+          leavesByCategory[key] = flatten(categoryTree[key]);
         });
       }
 
@@ -91,7 +91,7 @@ const store = new Vuex.Store({
         const cat = getCorrespondingCategory(
           workElem,
           categoryPath,
-          categoryList,
+          leavesByCategory,
         );
         if (cat) {
           addToCategory(returnValue, cat, date, workElem);
@@ -223,14 +223,23 @@ const store = new Vuex.Store({
 });
 
 /**
- * Given a category tree and an element, this function returns the category to which the element belongs to.
- * If the element has a special category configured then the root of this category will be returned
- * TODO: Document further and correctly
- * @param {*} elem
- * @param {*} categoryPath
- * @param {*} categoryList
+ * Decides which bucket of the filtered result an entry belongs to.
+ *
+ * Two ways in, in priority order:
+ * 1. the entry carries an explicit `category` path under `categoryPath`:
+ *    the next path segment is the bucket, or the selected leaf's own name
+ *    when the entry sits exactly on it;
+ * 2. otherwise `elem.info` is looked up in `leavesByCategory` -- a flat map
+ *    of bucket name -> array of info strings (the leaf entries of that
+ *    bucket) -- and `isValidCat` checks the sign for in/out.
+ *
+ * @param {object} elem entry
+ * @param {string} categoryPath dotted path of the selected category
+ * @param {Object<string, string[]>} leavesByCategory flat map of bucket name
+ *   to its leaf info strings (a single entry for a leaf category)
+ * @returns {string|false} bucket name, or false when nothing matches
  */
-function getCorrespondingCategory(elem, categoryPath, categoryList) {
+function getCorrespondingCategory(elem, categoryPath, leavesByCategory) {
   // An entry with an explicit category path wins over the info-list match.
   if (elem.category && elem.category.startsWith(categoryPath)) {
     let str = elem.category.replace(categoryPath, "");
@@ -241,10 +250,15 @@ function getCorrespondingCategory(elem, categoryPath, categoryList) {
     return lastPartOfCategory(categoryPath);
   }
 
-  for (const cat of Object.keys(categoryList)) {
-    const subcatPath = isEmpty(categoryPath) ? cat : categoryPath + "." + cat;
-    if (categoryList[cat].includes(elem.info) && isValidCat(elem, subcatPath)) {
-      return cat;
+  for (const bucket of Object.keys(leavesByCategory)) {
+    const subcatPath = isEmpty(categoryPath)
+      ? bucket
+      : categoryPath + "." + bucket;
+    if (
+      leavesByCategory[bucket].includes(elem.info) &&
+      isValidCat(elem, subcatPath)
+    ) {
+      return bucket;
     }
   }
   return false;
