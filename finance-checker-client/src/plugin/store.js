@@ -65,19 +65,19 @@ const store = new Vuex.Store({
      *            the value is the sum of all entries in this historical category.
      */
     filterOnCategoryAndDate: (state, getters) => (categoryPath, date) => {
-      const category = getters.findCategory(categoryPath);
+      const categoryTree = getters.findCategory(categoryPath);
       // A leaf category is an array of info strings; it has no subcategories,
       // so its own name (last path segment) is the single bucket in the result.
       const leafName = lastPartOfCategory(categoryPath);
       const categoryList = {};
       const returnValue = {};
 
-      if (Array.isArray(category)) {
-        categoryList[leafName] = category;
+      if (Array.isArray(categoryTree)) {
+        categoryList[leafName] = categoryTree;
         returnValue[leafName] = { sum: 0, values: {}, entries: [] };
-      } else if (category && typeof category === "object") {
-        Object.keys(category).forEach((key) => {
-          categoryList[key] = flatten(category[key]);
+      } else if (categoryTree && typeof categoryTree === "object") {
+        Object.keys(categoryTree).forEach((key) => {
+          categoryList[key] = flatten(categoryTree[key]);
         });
       }
 
@@ -113,8 +113,8 @@ const store = new Vuex.Store({
     setToured(state) {
       state.firstTimeTour = false;
     },
-    setCategories(state, categories) {
-      state.categories = categories;
+    setCategories(state, categoryTree) {
+      state.categories = categoryTree;
     },
     setData(state, data) {
       state.data = data;
@@ -149,44 +149,44 @@ const store = new Vuex.Store({
     },
     buildCategory(state, categoryPath) {
       const parts = categoryPath.split(".");
-      let categories = state.categories;
+      let categoryTree = state.categories;
       for (let idx in parts) {
         const part = parts[idx];
-        if (categories[part]) {
-          if (Array.isArray(categories[part])) {
-            if (isEmpty(categories[part])) {
-              categories[part] = {};
+        if (categoryTree[part]) {
+          if (Array.isArray(categoryTree[part])) {
+            if (isEmpty(categoryTree[part])) {
+              categoryTree[part] = {};
             } else {
-              categories[part] = { other: categories[part] };
+              categoryTree[part] = { other: categoryTree[part] };
             }
           }
         } else {
           if (idx == parts.length - 1) {
-            categories[part] = [];
+            categoryTree[part] = [];
           } else {
-            categories[part] = {};
+            categoryTree[part] = {};
           }
         }
-        categories = categories[part];
+        categoryTree = categoryTree[part];
       }
     },
     addToCategory(state, { elem, categoryPath }) {
       const parts = categoryPath.split("."); //todo substitute with common method (check resolveCategory function)
-      let categories = state.categories;
+      let categoryTree = state.categories;
       for (let idx in parts) {
         const part = parts[idx];
-        if (categories[part]) {
-          if (Array.isArray(categories[part])) {
-            categories[part].push(elem.info);
+        if (categoryTree[part]) {
+          if (Array.isArray(categoryTree[part])) {
+            categoryTree[part].push(elem.info);
           }
-          categories = categories[part];
+          categoryTree = categoryTree[part];
         }
       }
     },
   },
   actions: {
     setData({ commit }, data) {
-      let categories = data.categories;
+      let categoryTree = data.categories;
       commit("setData", addRedundantData(data.data));
 
       const startEndDates = findEarliestLatestDate(data.data);
@@ -197,24 +197,24 @@ const store = new Vuex.Store({
       forEachElem(data.data, (year, month, day, elem) => {
         if (elem.category) {
           const strParts = elem.category.split(".");
-          let lastCat = categories;
+          let lastCategoryTree = categoryTree;
           for (let index in strParts) {
             const part = strParts[index];
             // if category does not exist yet
-            if (!lastCat[part]) {
+            if (!lastCategoryTree[part]) {
               //if it is the last category
               if (index == strParts.length - 1) {
-                lastCat[part] = [];
+                lastCategoryTree[part] = [];
               } else {
                 //else if there are subcategories waiting
-                lastCat[part] = {};
+                lastCategoryTree[part] = {};
               }
             }
-            lastCat = lastCat[part]; // go deeper
+            lastCategoryTree = lastCategoryTree[part]; // go deeper
           }
         }
       });
-      commit("setCategories", categories);
+      commit("setCategories", categoryTree);
       return new Promise((resolve) => {
         resolve();
       });

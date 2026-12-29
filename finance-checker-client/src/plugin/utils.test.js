@@ -34,13 +34,13 @@ describe("guards", () => {
 });
 
 describe("category tree", () => {
-  const tree = {
+  const categoryTree = {
     food: ["MIGROS", "BILLA"],
     rent: ["HAUSVERWALTUNG"],
   };
 
   it("flattens a branch into its leaf list", () => {
-    expect(flatten(tree.food)).toEqual(["MIGROS", "BILLA"]);
+    expect(flatten(categoryTree.food)).toEqual(["MIGROS", "BILLA"]);
   });
 
   it("flattens nested branches", () => {
@@ -61,8 +61,10 @@ describe("category tree", () => {
   });
 
   it("renders a tree into the nested {id, label, children} shape", () => {
-    const nested = { out: { food: ["MIGROS"], rent: ["HAUSVERWALTUNG"] } };
-    expect(renderCategory("", nested)).toEqual([
+    const categoryTree = {
+      out: { food: ["MIGROS"], rent: ["HAUSVERWALTUNG"] },
+    };
+    expect(renderCategory("", categoryTree)).toEqual([
       {
         id: "out",
         label: "out",
@@ -80,14 +82,14 @@ describe("category tree", () => {
   });
 
   it("resolves a dotted path", () => {
-    expect(resolveCategory("food", tree)).toEqual(["MIGROS", "BILLA"]);
-    expect(resolveCategory("", tree)).toBe(tree);
-    expect(resolveCategory("out.food", { out: tree })).toEqual([
+    expect(resolveCategory("food", categoryTree)).toEqual(["MIGROS", "BILLA"]);
+    expect(resolveCategory("", categoryTree)).toBe(categoryTree);
+    expect(resolveCategory("out.food", { out: categoryTree })).toEqual([
       "MIGROS",
       "BILLA",
     ]);
-    expect(resolveCategory("missing", tree)).toBeUndefined();
-    expect(resolveCategory("missing.deeper", tree)).toBeUndefined();
+    expect(resolveCategory("missing", categoryTree)).toBeUndefined();
+    expect(resolveCategory("missing.deeper", categoryTree)).toBeUndefined();
   });
 
   it("reads the first and last segment of a path", () => {

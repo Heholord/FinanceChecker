@@ -296,11 +296,11 @@ export function strStartsWith(str, list) {
  * paths starting with "in"/"out"/"save" and returns the whole tree otherwise.
  *
  * @param {string} path dotted path, e.g. "out.food"; "" for the whole tree
- * @param {object} data category tree (branches objects, leaves arrays)
+ * @param {object|string[]} categoryTree tree to walk (branches objects, leaves arrays)
  * @returns {object|string[]|undefined} the node at that path
  */
-export function resolveCategory(path, data) {
-  let node = data;
+export function resolveCategory(path, categoryTree) {
+  let node = categoryTree;
   for (const part of path.split(".")) {
     if (part === "") return node;
     if (node === null || node === undefined) return undefined;
@@ -314,17 +314,17 @@ export function resolveCategory(path, data) {
  * Element UI tree component consumes.
  *
  * @param {string|undefined} path dotted path of the parent, "" at the root
- * @param {object|string[]} cat branch (object) or leaf (string[])
+ * @param {object|string[]} categoryTree branch (object) or leaf (string[])
  * @returns {Array<{id: string, label: string, children: Array}>} leaves -> []
  */
-export function renderCategory(path, cat) {
-  if (!cat || Array.isArray(cat)) return [];
-  return Object.keys(cat).map((key) => {
+export function renderCategory(path, categoryTree) {
+  if (!categoryTree || Array.isArray(categoryTree)) return [];
+  return Object.keys(categoryTree).map((key) => {
     const newPath = isEmpty(path) ? key : path + "." + key;
     return {
       id: newPath,
       label: key,
-      children: renderCategory(newPath, cat[key]),
+      children: renderCategory(newPath, categoryTree[key]),
     };
   });
 }
@@ -436,14 +436,27 @@ export function join(obj) {
   return [];
 }
 
-export function getCategoryPath(path, findValue, categories) {
+/**
+ * Finds the dotted path of the leaf that contains `findValue` (an info
+ * string), searching a category tree depth-first. Returns false when no leaf
+ * contains it.
+ *
+ * @param {string} path dotted path of `categoryTree` ("" at the root)
+ * @param {string} findValue info string to look for in leaf arrays
+ * @param {object|string[]} categoryTree tree to search
+ * @returns {string|false} dotted path of the matching leaf, or false
+ */
+export function getCategoryPath(path, findValue, categoryTree) {
   let returnValue = false;
-  if (Array.isArray(categories) && categories.includes(findValue)) {
+  if (Array.isArray(categoryTree) && categoryTree.includes(findValue)) {
     return path;
-  } else if (typeof categories === "object") {
-    Object.keys(categories).forEach(function (key) {
-      const value = categories[key];
-      let newValue = getCategoryPath(path + "." + key, findValue, value);
+  } else if (typeof categoryTree === "object") {
+    Object.keys(categoryTree).forEach(function (key) {
+      let newValue = getCategoryPath(
+        path + "." + key,
+        findValue,
+        categoryTree[key],
+      );
       if (newValue) returnValue = newValue;
     });
   }
@@ -520,9 +533,9 @@ export function removeRedundantData(data) {
   return returnValue;
 }
 
-export function download(categories, data) {
+export function download(categoryTree, data) {
   let downloadData = {
-    categories: categories,
+    categories: categoryTree,
     data: data,
   };
   return (

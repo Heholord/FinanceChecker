@@ -134,7 +134,7 @@ import stringSimilarity from "string-similarity";
 export default {
   name: "EntriesToCategory",
   components: { CategoryTree },
-  props: ["entries", "categories"],
+  props: ["entries", "categoryTree"],
   data() {
     return {
       activeEntry: {},
@@ -155,7 +155,7 @@ export default {
         this.activeIndex++;
         const elem = this.entries[this.activeIndex];
         const rootCat = this.rootPath(elem);
-        const categories = flatten(this.categories[rootCat]);
+        const categories = flatten(this.categoryTree[rootCat]);
         if (elem.category || categories.includes(elem.info)) {
           this.nextEntry();
         } else {
@@ -173,7 +173,7 @@ export default {
             const categoryPath = getCategoryPath(
               rootCat,
               bestMatch.target,
-              this.categories[rootCat],
+              this.categoryTree[rootCat],
             );
             const similarity = Math.round(bestMatch.rating * 100);
             this.shouldUse = {
@@ -250,16 +250,16 @@ export default {
     },
     isLeaf(categoryPath) {
       const parts = categoryPath.split(".");
-      let categories = this.categories;
+      let categoryTree = this.categoryTree;
       for (let idx in parts) {
         const part = parts[idx];
-        if (!categories[part]) {
+        if (!categoryTree[part]) {
           return false;
         } else {
-          categories = categories[part];
+          categoryTree = categoryTree[part];
         }
       }
-      if (!Array.isArray(categories)) return false;
+      if (!Array.isArray(categoryTree)) return false;
       return true;
     },
   },

@@ -28,7 +28,7 @@
         <entries-to-category
           v-else-if="isStep('categorize')"
           :entries="join(entries)"
-          :categories="categories"
+          :categoryTree="categoryTree"
           @next="allowNextStep"
         />
       </div>
@@ -93,7 +93,7 @@ export default {
   computed: {
     ...mapGetters({
       entries: "data",
-      categories: "categories",
+      categoryTree: "categories",
       hasData: "hasData",
     }),
   },
@@ -161,7 +161,7 @@ export default {
     },
     merge() {
       let entries = {
-        categories: this.categories,
+        categories: this.categoryTree,
         data: { ...this.newEntries, ...this.entries },
       };
       this.$store.dispatch("setData", entries);

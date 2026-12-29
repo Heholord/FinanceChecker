@@ -90,7 +90,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters({ storeCategories: "categories" }),
+    ...mapGetters({ categoryTree: "categories" }),
     getCurrent() {
       if (this.mutableActiveCategories.length === 1) {
         return this.mutableActiveCategories[0];
@@ -115,7 +115,7 @@ export default {
       }
     },
     getCategoryTree(startingpoint) {
-      return renderCategory(startingpoint, this.storeCategories[startingpoint]);
+      return renderCategory(startingpoint, this.categoryTree[startingpoint]);
     },
   },
   watch: {
